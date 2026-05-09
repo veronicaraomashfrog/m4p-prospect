@@ -3,1209 +3,460 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Procurement Target CRM — Ariba & Jaggaer</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
-
-  :root {
-    --ariba: #1a6bb5;
-    --ariba-light: #e8f1fa;
-    --jaggaer: #6c5ce7;
-    --jaggaer-light: #f0eeff;
-    --entrambe: #27ae60;
-    --entrambe-light: #e6f4ec;
-    --bg: #f4f3ef;
-    --card: #ffffff;
-    --border: #e8e6e0;
-    --text: #1a1a1a;
-    --muted: #888;
-    --status-prospect: #f59e0b;
-    --status-lavorazione: #3b82f6;
-    --status-proposta: #8b5cf6;
-    --status-won: #10b981;
-    --status-ko: #ef4444;
-    --status-standby: #6b7280;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-  }
-
-  /* HEADER */
-  .header {
-    background: linear-gradient(135deg, #0d1b2a 0%, #1a3a5c 100%);
-    padding: 24px 32px 20px;
-    color: #fff;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 20px rgba(0,0,0,0.2);
-  }
-  .header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-  .header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
-  .header p { font-size: 12px; opacity: 0.6; margin-top: 2px; }
-  .header-stats { display: flex; gap: 12px; flex-wrap: wrap; }
-  .stat-pill {
-    background: rgba(255,255,255,0.12);
-    border-radius: 20px;
-    padding: 5px 14px;
-    font-size: 12px;
-    font-weight: 600;
-    backdrop-filter: blur(4px);
-  }
-  .stat-pill span { opacity: 0.7; font-weight: 400; }
-
-  /* USER BAR */
-  .user-bar {
-    background: #fff;
-    border-bottom: 1px solid var(--border);
-    padding: 10px 32px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 13px;
-  }
-  .user-bar label { font-weight: 600; color: var(--muted); }
-  .user-bar input, .user-bar select {
-    border: 1.5px solid var(--border);
-    border-radius: 7px;
-    padding: 5px 10px;
-    font-family: inherit;
-    font-size: 13px;
-    background: var(--bg);
-  }
-  .user-bar input:focus, .user-bar select:focus { outline: none; border-color: var(--ariba); }
-
-  /* FILTERS */
-  .filters {
-    padding: 14px 32px;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    background: var(--card);
-    border-bottom: 1px solid var(--border);
-  }
-  .filters input, .filters select {
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-family: inherit;
-    font-size: 13px;
-    background: var(--bg);
-    flex: 1 1 150px;
-  }
-  .filters input { flex: 2 1 220px; }
-  .filters input:focus, .filters select:focus { outline: none; border-color: var(--ariba); }
-  .filter-btn {
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 14px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    background: var(--bg);
-    cursor: pointer;
-    color: var(--muted);
-    transition: all 0.15s;
-    white-space: nowrap;
-  }
-  .filter-btn.active { background: #fff3cd; border-color: #f59e0b; color: #92610a; }
-
-  /* TABLE */
-  .table-wrap { padding: 20px 32px; overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  thead th {
-    text-align: left;
-    padding: 10px 12px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--muted);
-    border-bottom: 2px solid var(--border);
-    white-space: nowrap;
-    background: var(--bg);
-    position: sticky;
-    top: 0;
-  }
-  tbody tr {
-    border-bottom: 1px solid var(--border);
-    transition: background 0.1s;
-  }
-  tbody tr:hover { background: #fafaf8; }
-  tbody td { padding: 10px 12px; vertical-align: middle; }
-
-  /* PLATFORM BADGE */
-  .badge-platform {
-    display: inline-block;
-    border-radius: 5px;
-    padding: 2px 8px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
-  }
-  .badge-ariba { background: var(--ariba); color: #fff; }
-  .badge-jaggaer { background: var(--jaggaer); color: #fff; }
-  .badge-entrambe { background: var(--entrambe); color: #fff; }
-  .badge-prospect { background: #fff3cd; color: #856404; font-size: 9px; margin-left: 4px; }
-
-  /* STATUS SELECT */
-  .status-select {
-    border: none;
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 6px center;
-    padding-right: 22px;
-  }
-  .status-select:focus { outline: none; }
-  .s-prospect { background: #fef3c7; color: #92600a; }
-  .s-lavorazione { background: #dbeafe; color: #1e40af; }
-  .s-proposta { background: #ede9fe; color: #5b21b6; }
-  .s-won { background: #d1fae5; color: #065f46; }
-  .s-ko { background: #fee2e2; color: #991b1b; }
-  .s-standby { background: #f3f4f6; color: #374151; }
-  .s- { background: #f3f4f6; color: #999; }
-
-  /* ACTION SELECT */
-  .action-select {
-    border: 1.5px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-family: inherit;
-    font-size: 12px;
-    background: var(--bg);
-    cursor: pointer;
-    min-width: 130px;
-  }
-  .action-select:focus { outline: none; border-color: var(--ariba); }
-
-  /* OWNER INPUT */
-  .owner-select {
-    border: 1.5px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-family: inherit;
-    font-size: 12px;
-    background: var(--bg);
-    cursor: pointer;
-    min-width: 110px;
-  }
-  .owner-select:focus { outline: none; border-color: var(--ariba); }
-
-  /* NOTE */
-  .note-cell { max-width: 240px; }
-  .note-display {
-    font-size: 12px;
-    color: #444;
-    line-height: 1.4;
-    cursor: pointer;
-    padding: 4px 6px;
-    border-radius: 5px;
-    min-height: 26px;
-    border: 1.5px solid transparent;
-    transition: border 0.15s;
-  }
-  .note-display:hover { border-color: var(--border); background: var(--bg); }
-  .note-display.empty { color: #bbb; font-style: italic; }
-  .note-textarea {
-    width: 100%;
-    border: 1.5px solid var(--ariba);
-    border-radius: 5px;
-    padding: 5px 8px;
-    font-family: inherit;
-    font-size: 12px;
-    resize: vertical;
-    min-height: 56px;
-    background: #fff;
-  }
-  .note-textarea:focus { outline: none; }
-
-  /* COMPANY NAME */
-  .company-name { font-weight: 600; font-size: 13px; }
-  .company-sector { font-size: 11px; color: var(--muted); margin-top: 1px; }
-  .company-region { font-size: 11px; color: var(--muted); }
-
-  /* SYNC indicator */
-  .sync-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    display: inline-block;
-    margin-right: 6px;
-  }
-  .sync-ok { background: #10b981; }
-  .sync-saving { background: #f59e0b; animation: pulse 1s infinite; }
-  .sync-off { background: #ef4444; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-
-  /* EMPTY */
-  .empty-msg { text-align: center; padding: 60px; color: var(--muted); font-size: 14px; }
-
-  /* LOADING */
-  .loading { text-align: center; padding: 80px; color: var(--muted); }
-  .spinner {
-    width: 32px; height: 32px;
-    border: 3px solid var(--border);
-    border-top-color: var(--ariba);
-    border-radius: 50%;
-    animation: spin 0.7s linear infinite;
-    margin: 0 auto 12px;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* MODAL */
-  .modal-overlay {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.4);
-    z-index: 200;
-    display: flex; align-items: center; justify-content: center;
-    backdrop-filter: blur(2px);
-  }
-  .modal {
-    background: #fff;
-    border-radius: 14px;
-    padding: 28px;
-    max-width: 480px;
-    width: 90%;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-  }
-  .modal h3 { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
-  .modal textarea {
-    width: 100%;
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-family: inherit;
-    font-size: 14px;
-    resize: vertical;
-    min-height: 100px;
-    margin-bottom: 14px;
-  }
-  .modal textarea:focus { outline: none; border-color: var(--ariba); }
-  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
-  .btn-primary {
-    background: var(--ariba); color: #fff;
-    border: none; border-radius: 8px;
-    padding: 9px 20px; font-family: inherit;
-    font-size: 14px; font-weight: 600;
-    cursor: pointer;
-  }
-  .btn-secondary {
-    background: var(--bg); color: var(--text);
-    border: 1.5px solid var(--border); border-radius: 8px;
-    padding: 9px 20px; font-family: inherit;
-    font-size: 14px; cursor: pointer;
-  }
-
-  /* SETUP */
-  .setup-screen {
-    min-height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #0d1b2a 0%, #1a3a5c 100%);
-  }
-  .setup-card {
-    background: #fff;
-    border-radius: 18px;
-    padding: 40px;
-    max-width: 420px;
-    width: 90%;
-    text-align: center;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.3);
-  }
-  .setup-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
-  .setup-card p { color: var(--muted); font-size: 14px; margin-bottom: 28px; line-height: 1.6; }
-  .setup-card input {
-    width: 100%;
-    border: 2px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 16px;
-    font-family: inherit;
-    font-size: 15px;
-    margin-bottom: 10px;
-  }
-  .setup-card input:focus { outline: none; border-color: var(--ariba); }
-  .setup-card button {
-    width: 100%;
-    background: var(--ariba); color: #fff;
-    border: none; border-radius: 10px;
-    padding: 13px; font-family: inherit;
-    font-size: 15px; font-weight: 700;
-    cursor: pointer; margin-top: 6px;
-  }
-  .team-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; justify-content: center; }
-  .team-chip {
-    background: var(--ariba-light); color: var(--ariba);
-    border-radius: 20px; padding: 5px 14px;
-    font-size: 13px; font-weight: 600; cursor: pointer;
-    border: 2px solid transparent;
-    transition: all 0.15s;
-  }
-  .team-chip:hover { border-color: var(--ariba); }
-  .setup-divider { color: var(--muted); font-size: 12px; margin: 14px 0; }
-
-
-  /* EDIT COMPANY MODAL */
-  .edit-modal { max-width: 600px; }
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
-  .form-group { display: flex; flex-direction: column; gap: 5px; }
-  .form-group.full { grid-column: 1/-1; }
-  .form-group label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-  .form-group input, .form-group select, .form-group textarea {
-    border: 1.5px solid var(--border); border-radius: 8px;
-    padding: 8px 10px; font-family: inherit; font-size: 13px; background: var(--bg);
-  }
-  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-    outline: none; border-color: var(--ariba);
-  }
-  .btn-danger { background: #fee2e2; color: #991b1b; border: 1.5px solid #fca5a5; border-radius: 8px; padding: 9px 16px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .btn-add { background: var(--ariba); color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-  .row-actions { display: flex; gap: 5px; }
-  .btn-edit { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 5px; padding: 3px 8px; font-size: 11px; cursor: pointer; font-family: inherit; font-weight: 600; }
-  .btn-del { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; border-radius: 5px; padding: 3px 8px; font-size: 11px; cursor: pointer; font-family: inherit; font-weight: 600; }
-  @media (max-width: 768px) {
-    .header { padding: 16px; }
-    .filters { padding: 10px 16px; }
-    .table-wrap { padding: 10px 8px; }
-    .user-bar { padding: 8px 16px; }
-  }
-</style>
+<title>Procurement CRM — Ariba & Jaggaer</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+:root{--ariba:#1a6bb5;--ariba-light:#e8f1fa;--jaggaer:#6c5ce7;--entrambe:#27ae60;--bg:#f4f3ef;--card:#fff;--border:#e8e6e0;--text:#1a1a1a;--muted:#888;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.setup-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d1b2a,#1a3a5c);}
+.setup-card{background:#fff;border-radius:18px;padding:40px;max-width:420px;width:90%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,0.3);}
+.setup-card h2{font-size:22px;font-weight:700;margin-bottom:8px;}
+.setup-card p{color:var(--muted);font-size:14px;margin-bottom:24px;line-height:1.6;}
+.setup-card input{width:100%;border:2px solid var(--border);border-radius:10px;padding:12px 16px;font-size:15px;margin-bottom:10px;font-family:inherit;}
+.setup-card input:focus{outline:none;border-color:var(--ariba);}
+.setup-card button{width:100%;background:var(--ariba);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}
+.team-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;justify-content:center;}
+.team-chip{background:var(--ariba-light);color:var(--ariba);border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;cursor:pointer;border:2px solid transparent;}
+.team-chip:hover{border-color:var(--ariba);}
+.divider{color:var(--muted);font-size:12px;margin:12px 0;}
+.header{background:linear-gradient(135deg,#0d1b2a,#1a3a5c);padding:20px 28px;color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 20px rgba(0,0,0,0.2);}
+.header-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.header h1{font-size:18px;font-weight:700;}
+.header p{font-size:11px;opacity:0.6;margin-top:2px;}
+.stats{display:flex;gap:10px;flex-wrap:wrap;}
+.stat{background:rgba(255,255,255,0.12);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:600;}
+.user-bar{background:#fff;border-bottom:1px solid var(--border);padding:8px 28px;display:flex;align-items:center;gap:12px;font-size:13px;}
+.sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px;}
+.sync-ok{background:#10b981;}.sync-saving{background:#f59e0b;animation:pulse 1s infinite;}.sync-off{background:#ef4444;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.filters{padding:12px 28px;display:flex;gap:8px;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--border);}
+.filters input,.filters select{border:1.5px solid var(--border);border-radius:8px;padding:7px 11px;font-family:inherit;font-size:13px;background:var(--bg);}
+.filters input{flex:2 1 200px;}.filters select{flex:1 1 130px;}
+.filters input:focus,.filters select:focus{outline:none;border-color:var(--ariba);}
+.fbtn{border:1.5px solid var(--border);border-radius:8px;padding:7px 13px;font-family:inherit;font-size:13px;font-weight:600;background:var(--bg);cursor:pointer;color:var(--muted);white-space:nowrap;}
+.fbtn.active{background:#fff3cd;border-color:#f59e0b;color:#92610a;}
+.btn-add{background:var(--ariba);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.btn-export{background:#e6f4ec;color:#1a5c3a;border:1.5px solid #27ae60;border-radius:8px;padding:7px 13px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.table-wrap{padding:16px 28px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{text-align:left;padding:9px 11px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--border);white-space:nowrap;background:var(--bg);}
+tbody tr{border-bottom:1px solid var(--border);}
+tbody tr:hover{background:#fafaf8;}
+tbody td{padding:9px 11px;vertical-align:middle;}
+.badge{display:inline-block;border-radius:5px;padding:2px 8px;font-size:10px;font-weight:700;white-space:nowrap;}
+.b-ariba{background:var(--ariba);color:#fff;}.b-jaggaer{background:var(--jaggaer);color:#fff;}.b-entrambe{background:var(--entrambe);color:#fff;}.b-prospect{background:#fff3cd;color:#856404;}
+.sel-status{border:none;border-radius:6px;padding:4px 20px 4px 8px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 5px center;}
+.s-{background:#f3f4f6;color:#999;}.s-prospect{background:#fef3c7;color:#92600a;}.s-lavorazione{background:#dbeafe;color:#1e40af;}.s-proposta{background:#ede9fe;color:#5b21b6;}.s-won{background:#d1fae5;color:#065f46;}.s-ko{background:#fee2e2;color:#991b1b;}.s-standby{background:#f3f4f6;color:#374151;}
+.sel-action,.sel-owner{border:1.5px solid var(--border);border-radius:6px;padding:4px 8px;font-family:inherit;font-size:12px;background:var(--bg);cursor:pointer;}
+.sel-action{min-width:130px;}.sel-owner{min-width:100px;}
+.note-cell{max-width:220px;}
+.note-disp{font-size:12px;color:#444;line-height:1.4;cursor:pointer;padding:4px 6px;border-radius:5px;min-height:24px;border:1.5px solid transparent;}
+.note-disp:hover{border-color:var(--border);background:var(--bg);}
+.note-empty{color:#bbb;font-style:italic;}
+.company-name{font-weight:600;font-size:13px;}
+.company-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.row-btns{display:flex;gap:4px;}
+.btn-edit{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit;}
+.btn-del{background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+.modal{background:#fff;border-radius:14px;padding:26px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:14px;}
+.modal-sm{max-width:480px;}.modal-lg{max-width:580px;}
+.modal textarea{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-family:inherit;font-size:14px;resize:vertical;min-height:100px;margin-bottom:12px;}
+.modal textarea:focus{outline:none;border-color:var(--ariba);}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;}
+.btn-primary{background:var(--ariba);color:#fff;border:none;border-radius:8px;padding:9px 20px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;}
+.btn-secondary{background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:8px;padding:9px 20px;font-family:inherit;font-size:14px;cursor:pointer;}
+.btn-danger{background:#fee2e2;color:#991b1b;border:1.5px solid #fca5a5;border-radius:8px;padding:9px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-right:auto;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg.full{grid-column:1/-1;}
+.fg label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+.fg input,.fg select,.fg textarea{border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px;background:var(--bg);}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--ariba);}
+.loading{text-align:center;padding:60px;color:var(--muted);}
+.spinner{width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--ariba);border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto 10px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.empty-msg{text-align:center;padding:50px;color:var(--muted);font-size:14px;}
+</style>
 </head>
 <body>
 
-<!-- SETUP SCREEN -->
 <div class="setup-screen" id="setupScreen">
   <div class="setup-card">
-    <div style="font-size:40px;margin-bottom:12px;">🎯</div>
+    <div style="font-size:38px;margin-bottom:10px">🎯</div>
     <h2>Procurement CRM</h2>
-    <p>Scegli il tuo nome per iniziare. Le note e le azioni sono condivise con tutto il team in tempo reale.</p>
-
+    <p>Scegli il tuo nome. Note e azioni sono condivise col team in tempo reale.</p>
     <div class="team-list" id="teamList"></div>
-    <div class="setup-divider">— oppure inserisci il tuo nome —</div>
-    <input type="text" id="nameInput" placeholder="Es. Marco, Silvia, Davide…" maxlength="30">
+    <div class="divider">— oppure scrivi il tuo nome —</div>
+    <input type="text" id="nameInput" placeholder="Es. Veronica, Marco, Silvia…" maxlength="30">
     <button id="startBtn">Entra nel CRM →</button>
   </div>
 </div>
 
-<!-- MAIN APP -->
-<div id="app" style="display:none;">
-
+<div id="app" style="display:none">
   <div class="header">
     <div class="header-top">
-      <div>
-        <h1>🇮🇹 Procurement Target CRM — Ariba & Jaggaer</h1>
-        <p>Note e azioni condivise in tempo reale con il team</p>
-      </div>
-      <div class="header-stats">
-        <div class="stat-pill"><span>Totale: </span><strong id="statTotal">—</strong></div>
-        <div class="stat-pill" style="color:#60b4ff"><span>Ariba: </span><strong id="statAriba">—</strong></div>
-        <div class="stat-pill" style="color:#a78bfa"><span>Jaggaer: </span><strong id="statJaggaer">—</strong></div>
-        <div class="stat-pill" style="color:#6ee7b7"><span>Won: </span><strong id="statWon">—</strong></div>
+      <div><h1>🇮🇹 Procurement CRM — Ariba & Jaggaer</h1><p>Note e azioni condivise in tempo reale</p></div>
+      <div class="stats">
+        <div class="stat">Tot: <strong id="sTotal">—</strong></div>
+        <div class="stat" style="color:#60b4ff">Ariba: <strong id="sAriba">—</strong></div>
+        <div class="stat" style="color:#a78bfa">Jaggaer: <strong id="sJaggaer">—</strong></div>
+        <div class="stat" style="color:#6ee7b7">Won: <strong id="sWon">—</strong></div>
       </div>
     </div>
   </div>
-
   <div class="user-bar">
     <span class="sync-dot sync-ok" id="syncDot"></span>
-    <span id="syncLabel" style="color:var(--muted);font-size:12px;">Connesso</span>
+    <span id="syncLabel" style="color:var(--muted);font-size:12px">Connesso</span>
     <span style="flex:1"></span>
-    <label>Utente:</label>
-    <strong id="currentUser" style="color:var(--ariba)"></strong>
-    <button onclick="changeUser()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;text-decoration:underline;">cambia</button>
+    <span style="color:var(--muted);font-size:13px">Utente:</span>
+    <strong id="currentUserLabel" style="color:var(--ariba)"></strong>
+    <button onclick="changeUser()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;text-decoration:underline">cambia</button>
   </div>
-
   <div class="filters">
-    <input type="text" id="searchInput" placeholder="🔍 Cerca azienda, settore, regione…" oninput="renderTable()">
-    <select id="filterPlatform" onchange="renderTable()">
+    <input type="text" id="fSearch" placeholder="🔍 Cerca azienda, settore, regione…" oninput="renderTable()">
+    <select id="fPlatform" onchange="renderTable()">
       <option value="">Tutte le piattaforme</option>
-      <option value="Ariba">Ariba</option>
-      <option value="Jaggaer">Jaggaer</option>
-      <option value="Entrambe">Entrambe</option>
+      <option value="Ariba">Ariba</option><option value="Jaggaer">Jaggaer</option><option value="Entrambe">Entrambe</option>
     </select>
-    <select id="filterStatus" onchange="renderTable()">
+    <select id="fStatus" onchange="renderTable()">
       <option value="">Tutti gli status</option>
-      <option value="prospect">📋 Prospect</option>
-      <option value="lavorazione">🔵 In lavorazione</option>
-      <option value="proposta">🟣 Proposta inviata</option>
-      <option value="won">✅ Won</option>
-      <option value="ko">❌ KO</option>
-      <option value="standby">⏸ Standby</option>
+      <option value="prospect">Prospect</option><option value="lavorazione">In lavorazione</option>
+      <option value="proposta">Proposta inviata</option><option value="won">Won</option>
+      <option value="ko">KO</option><option value="standby">Standby</option>
     </select>
-    <select id="filterOwner" onchange="renderTable()">
-      <option value="">Tutti gli owner</option>
-    </select>
-    <select id="filterSector" onchange="renderTable()">
-      <option value="">Tutti i settori</option>
-    </select>
-    <button class="filter-btn" id="prospectBtn" onclick="toggleProspect()">📋 Solo da file</button>
+    <select id="fOwner" onchange="renderTable()"><option value="">Tutti gli owner</option></select>
+    <select id="fSector" onchange="renderTable()"><option value="">Tutti i settori</option></select>
+    <button class="fbtn" id="prospectBtn" onclick="toggleProspect()">📋 Solo prospect</button>
     <button class="btn-add" onclick="openEditModal(null)">＋ Nuova azienda</button>
-    <button class="filter-btn" style="background:#e8f4e8;border-color:#27ae60;color:#1a5c3a;font-weight:700;" onclick="exportExcel()">⬇️ Esporta Excel</button>
+    <button class="btn-export" onclick="doExport()">⬇️ Esporta Excel</button>
   </div>
-
   <div class="table-wrap">
-    <div id="loading" class="loading"><div class="spinner"></div>Caricamento dati…</div>
-    <table id="mainTable" style="display:none;">
-      <thead>
-        <tr>
-          <th>Azienda</th>
-          <th>Piattaforma</th>
-          <th>Regione</th>
-          <th>Status</th>
-          <th>Azione</th>
-          <th>Owner</th>
-          <th style="min-width:200px">Note</th>
-          <th>Aggiornato</th><th></th>
-        </tr>
-      </thead>
-      <tbody id="tableBody"></tbody>
+    <div id="loadingDiv" class="loading"><div class="spinner"></div>Caricamento…</div>
+    <table id="mainTable" style="display:none">
+      <thead><tr>
+        <th>Azienda</th><th>Piattaforma</th><th>Regione</th>
+        <th>Status</th><th>Azione</th><th>Owner</th>
+        <th style="min-width:180px">Note</th><th>Aggiornato</th><th></th>
+      </tr></thead>
+      <tbody id="tBody"></tbody>
     </table>
-    <div id="emptyMsg" class="empty-msg" style="display:none;">Nessuna azienda trovata con i filtri selezionati.</div>
+    <div id="emptyMsg" class="empty-msg" style="display:none">Nessuna azienda trovata.</div>
   </div>
 </div>
 
+<div class="overlay" id="noteOverlay" style="display:none" onclick="closeNoteModal(event)">
+  <div class="modal modal-sm" onclick="event.stopPropagation()">
+    <h3 id="noteTitle">Note</h3>
+    <textarea id="noteTA" placeholder="Aggiungi note, contatti, osservazioni…"></textarea>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeNoteModal()">Annulla</button>
+      <button class="btn-primary" onclick="saveNote()">Salva nota</button>
+    </div>
+  </div>
+</div>
 
-<!-- EDIT / ADD COMPANY MODAL -->
-<div class="modal-overlay" id="editModal" style="display:none;" onclick="closeEditModal(event)">
-  <div class="modal edit-modal" onclick="event.stopPropagation()">
-    <h3 id="editModalTitle">Nuova azienda</h3>
+<div class="overlay" id="editOverlay" style="display:none" onclick="closeEditModal(event)">
+  <div class="modal modal-lg" onclick="event.stopPropagation()">
+    <h3 id="editTitle">Nuova azienda</h3>
     <div class="form-grid">
-      <div class="form-group full">
-        <label>Nome azienda *</label>
-        <input id="ef-name" type="text" placeholder="Es. Barilla S.p.A.">
+      <div class="fg full"><label>Nome azienda *</label><input id="ef-name" placeholder="Es. Barilla S.p.A."></div>
+      <div class="fg"><label>Settore *</label><input id="ef-sector" placeholder="Es. Food & Beverage"></div>
+      <div class="fg"><label>Regione / Città *</label><input id="ef-region" placeholder="Es. Parma"></div>
+      <div class="fg"><label>Piattaforma</label>
+        <select id="ef-platform"><option value="Ariba">Ariba</option><option value="Jaggaer">Jaggaer</option><option value="Entrambe">Entrambe</option></select>
       </div>
-      <div class="form-group">
-        <label>Settore *</label>
-        <input id="ef-sector" type="text" placeholder="Es. Food & Beverage">
+      <div class="fg"><label>Dimensione</label>
+        <select id="ef-size"><option value="Large">Large</option><option value="Medium-Large">Medium-Large</option><option value="Medium">Medium</option></select>
       </div>
-      <div class="form-group">
-        <label>Regione / Città *</label>
-        <input id="ef-region" type="text" placeholder="Es. Parma">
-      </div>
-      <div class="form-group">
-        <label>Piattaforma *</label>
-        <select id="ef-platform">
-          <option value="Ariba">Ariba</option>
-          <option value="Jaggaer">Jaggaer</option>
-          <option value="Entrambe">Entrambe</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Dimensione</label>
-        <select id="ef-size">
-          <option value="Large">Large</option>
-          <option value="Medium-Large">Medium-Large</option>
-          <option value="Medium">Medium</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Fatturato stimato</label>
-        <input id="ef-revenue" type="text" placeholder="Es. ~2B€">
-      </div>
-      <div class="form-group">
-        <label>Dipendenti stimati</label>
-        <input id="ef-employees" type="text" placeholder="Es. 5.000+">
-      </div>
-      <div class="form-group">
-        <label>Status</label>
+      <div class="fg"><label>Fatturato</label><input id="ef-revenue" placeholder="Es. ~2B€"></div>
+      <div class="fg"><label>Dipendenti</label><input id="ef-employees" placeholder="Es. 5.000+"></div>
+      <div class="fg"><label>Status</label>
         <select id="ef-status">
-          <option value="">—</option>
-          <option value="prospect">📋 Prospect</option>
-          <option value="lavorazione">🔵 In lavorazione</option>
-          <option value="proposta">🟣 Proposta inviata</option>
-          <option value="won">✅ Won</option>
-          <option value="ko">❌ KO</option>
-          <option value="standby">⏸ Standby</option>
+          <option value="">—</option><option value="prospect">Prospect</option>
+          <option value="lavorazione">In lavorazione</option><option value="proposta">Proposta inviata</option>
+          <option value="won">Won</option><option value="ko">KO</option><option value="standby">Standby</option>
         </select>
       </div>
-      <div class="form-group">
-        <label>Owner</label>
-        <select id="ef-owner"></select>
-      </div>
-      <div class="form-group full">
-        <label>Azione</label>
-        <select id="ef-action"></select>
-      </div>
-      <div class="form-group full">
-        <label>Note</label>
-        <textarea id="ef-note" rows="3" placeholder="Contatti, osservazioni, opportunità AMS…"></textarea>
-      </div>
+      <div class="fg"><label>Owner</label><select id="ef-owner"></select></div>
+      <div class="fg full"><label>Azione</label><select id="ef-action"></select></div>
+      <div class="fg full"><label>Note</label><textarea id="ef-note" rows="3" placeholder="Contatti, osservazioni, opportunità AMS…"></textarea></div>
     </div>
     <div class="modal-actions">
-      <button class="btn-danger" id="editDeleteBtn" style="display:none;margin-right:auto;" onclick="deleteFromModal()">🗑️ Elimina azienda</button>
+      <button class="btn-danger" id="editDelBtn" style="display:none" onclick="deleteFromModal()">🗑️ Elimina</button>
       <button class="btn-secondary" onclick="closeEditModal()">Annulla</button>
       <button class="btn-primary" onclick="saveEditModal()">💾 Salva</button>
     </div>
   </div>
 </div>
 
-<!-- NOTE MODAL -->
-<div class="modal-overlay" id="noteModal" style="display:none;" onclick="closeModal(event)">
-  <div class="modal" onclick="event.stopPropagation()">
-    <h3 id="modalTitle">Note per azienda</h3>
-    <textarea id="modalTextarea" placeholder="Aggiungi note, contatti, osservazioni…"></textarea>
-    <div class="modal-actions">
-      <button class="btn-secondary" onclick="closeModal()">Annulla</button>
-      <button class="btn-primary" onclick="saveNote()">Salva nota</button>
-    </div>
-  </div>
-</div>
+<script>
 
-<!-- FIREBASE -->
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
-// ─── FIREBASE CONFIG ───────────────────────────────────────────────
-// ⚠️ ISTRUZIONI SETUP (una tantum, ~5 min):
-// 1. Vai su https://console.firebase.google.com
-// 2. Crea un progetto gratuito (es. "procurement-crm")
-// 3. Vai su Firestore Database → Crea database → modalità test
-// 4. Vai su Impostazioni progetto → App web → Registra app
-// 5. Copia il tuo firebaseConfig qui sotto e salva il file
-// Poi condividi questo file HTML con i colleghi — tutti vedranno gli stessi dati!
-
-const firebaseConfig = {
+firebase.initializeApp({
   apiKey: "AIzaSyALuXpTZhneuZMgH4reZw6coTuWGPhKof8",
   authDomain: "prospect-m4p.firebaseapp.com",
   projectId: "prospect-m4p",
   storageBucket: "prospect-m4p.firebasestorage.app",
   messagingSenderId: "58183191115",
-  appId: "1:58183191115:web:4f1974d66dde1ae97e5bce",
-  measurementId: "G-9E7XSQZ4Y5"
-};
-// ──────────────────────────────────────────────────────────────────
+  appId: "1:58183191115:web:4f1974d66dde1ae97e5bce"
+});
+var db = firebase.firestore();
 
-const COMPANIES = [
-  { id:"eni", name:"ENI", sector:"Energia/Oil & Gas", size:"Large", platform:"Ariba", revenue:"~80B€", employees:"30.000+", region:"Roma" },
-  { id:"enel", name:"Enel", sector:"Energia/Utility", size:"Large", platform:"Ariba", revenue:"~140B€", employees:"65.000+", region:"Roma" },
-  { id:"stellantis", name:"Fiat / Stellantis", sector:"Automotive", size:"Large", platform:"Ariba", revenue:"~189B€", employees:"300.000+", region:"Torino" },
-  { id:"poste", name:"Poste Italiane", sector:"Logistica/Servizi", size:"Large", platform:"Ariba", revenue:"~11B€", employees:"120.000+", region:"Roma" },
-  { id:"tim", name:"Telecom Italia (TIM)", sector:"Telecomunicazioni", size:"Large", platform:"Ariba", revenue:"~14B€", employees:"40.000+", region:"Milano" },
-  { id:"generali", name:"Generali", sector:"Assicurazioni", size:"Large", platform:"Ariba", revenue:"~93B€", employees:"82.000+", region:"Trieste" },
-  { id:"intesa", name:"Intesa Sanpaolo", sector:"Bancario/Finance", size:"Large", platform:"Ariba", revenue:"~20B€", employees:"105.000+", region:"Torino" },
-  { id:"unicredit", name:"UniCredit", sector:"Bancario/Finance", size:"Large", platform:"Ariba", revenue:"~20B€", employees:"75.000+", region:"Milano" },
-  { id:"fs", name:"Ferrovie dello Stato (FS)", sector:"Trasporti", size:"Large", platform:"Ariba", revenue:"~14B€", employees:"80.000+", region:"Roma" },
-  { id:"leonardo", name:"Leonardo", sector:"Difesa/Aerospazio", size:"Large", platform:"Ariba", revenue:"~15B€", employees:"51.000+", region:"Roma" },
-  { id:"hera", name:"Hera Group", sector:"Energia/Utility", size:"Large", platform:"Jaggaer", revenue:"~10B€", employees:"9.000+", region:"Bologna" },
-  { id:"pirelli", name:"Pirelli", sector:"Manifatturiero", size:"Large", platform:"Ariba", revenue:"~6B€", employees:"30.000+", region:"Milano" },
-  { id:"prysmian", name:"Prysmian", sector:"Manifatturiero", size:"Large", platform:"Ariba", revenue:"~16B€", employees:"30.000+", region:"Milano" },
-  { id:"mediobanca", name:"Mediobanca", sector:"Bancario/Finance", size:"Large", platform:"Ariba", revenue:"~3B€", employees:"5.000+", region:"Milano" },
-  { id:"autostrade", name:"Autostrade per l'Italia", sector:"Infrastrutture", size:"Large", platform:"Ariba", revenue:"~4B€", employees:"8.000+", region:"Roma" },
-  { id:"italgas", name:"Italgas", sector:"Energia/Utility", size:"Large", platform:"Ariba", revenue:"~1.4B€", employees:"4.000+", region:"Torino" },
-  { id:"terna", name:"Terna", sector:"Energia/Utility", size:"Large", platform:"Ariba", revenue:"~2.5B€", employees:"4.500+", region:"Roma" },
-  { id:"luxottica", name:"EssilorLuxottica", sector:"Moda/Eyewear", size:"Large", platform:"Ariba", revenue:"~24B€", employees:"190.000+", region:"Milano" },
-  { id:"campari", name:"Campari Group", sector:"Food & Beverage", size:"Large", platform:"Ariba", revenue:"~2.6B€", employees:"4.000+", region:"Milano" },
-  { id:"mapei", name:"Mapei", sector:"Manifatturiero/Chimica", size:"Medium-Large", platform:"Ariba", revenue:"~3.5B€", employees:"10.000+", region:"Milano" },
-  { id:"delonghi", name:"De'Longhi", sector:"Elettrodomestici", size:"Medium-Large", platform:"Ariba", revenue:"~3B€", employees:"9.000+", region:"Treviso" },
-  { id:"ferrari", name:"Ferrari", sector:"Automotive/Luxury", size:"Large", platform:"Jaggaer", revenue:"~6B€", employees:"5.000+", region:"Maranello" },
-  { id:"lamborghini", name:"Lamborghini", sector:"Automotive/Luxury", size:"Medium-Large", platform:"Jaggaer", revenue:"~2B€", employees:"2.500+", region:"Sant'Agata Bolognese" },
-  { id:"maserati", name:"Maserati", sector:"Automotive/Luxury", size:"Medium-Large", platform:"Jaggaer", revenue:"~1B€", employees:"4.000+", region:"Modena" },
-  { id:"ducati", name:"Ducati", sector:"Automotive/Moto", size:"Medium-Large", platform:"Jaggaer", revenue:"~1.1B€", employees:"3.000+", region:"Bologna" },
-  { id:"barilla", name:"Barilla", sector:"Food & Beverage", size:"Large", platform:"Jaggaer", revenue:"~4B€", employees:"9.000+", region:"Parma" },
-  { id:"ferrero", name:"Ferrero", sector:"Food & Beverage", size:"Large", platform:"Entrambe", revenue:"~16B€", employees:"38.000+", region:"Alba (CN)", fromProspect:true },
-  { id:"lavazza", name:"Lavazza", sector:"Food & Beverage", size:"Large", platform:"Entrambe", revenue:"~2.8B€", employees:"5.000+", region:"Torino", fromProspect:true },
-  { id:"avioareo", name:"Avio Aero (GE)", sector:"Aerospazio/Difesa", size:"Large", platform:"Jaggaer", revenue:"~1.5B€", employees:"5.000+", region:"Torino" },
-  { id:"saipem", name:"Saipem", sector:"Energia/Engineering", size:"Large", platform:"Jaggaer", revenue:"~11B€", employees:"30.000+", region:"San Donato M.se" },
-  { id:"maire", name:"Maire Tecnimont", sector:"Energia/Engineering", size:"Large", platform:"Jaggaer", revenue:"~4B€", employees:"7.500+", region:"Milano" },
-  { id:"fincantieri", name:"Fincantieri", sector:"Navale/Difesa", size:"Large", platform:"Jaggaer", revenue:"~7B€", employees:"21.000+", region:"Trieste" },
-  { id:"danieli", name:"Danieli", sector:"Manifatturiero/Siderurgia", size:"Large", platform:"Jaggaer", revenue:"~3B€", employees:"13.000+", region:"Buttrio (UD)" },
-  { id:"snam", name:"Snam", sector:"Energia/Infrastrutture", size:"Large", platform:"Jaggaer", revenue:"~3B€", employees:"3.500+", region:"San Donato M.se" },
-  { id:"angelini", name:"Angelini Pharma", sector:"Farmaceutico", size:"Large", platform:"Jaggaer", revenue:"~1.8B€", employees:"5.000+", region:"Roma" },
-  { id:"chiesi", name:"Chiesi Farmaceutici", sector:"Farmaceutico", size:"Large", platform:"Entrambe", revenue:"~2B€", employees:"7.000+", region:"Parma", fromProspect:true },
-  { id:"ima", name:"IMA Group", sector:"Manifatturiero/Packaging", size:"Large", platform:"Jaggaer", revenue:"~2B€", employees:"8.000+", region:"Bologna" },
-  { id:"coop", name:"Coop Italia", sector:"GDO/Retail", size:"Large", platform:"Entrambe", revenue:"~14B€", employees:"60.000+", region:"Bologna", fromProspect:true },
-  { id:"conad", name:"Conad", sector:"GDO/Retail", size:"Large", platform:"Jaggaer", revenue:"~15B€", employees:"65.000+", region:"Bologna" },
-  { id:"bracco", name:"Bracco Imaging", sector:"Farmaceutico/MedTech", size:"Medium-Large", platform:"Jaggaer", revenue:"~1.5B€", employees:"3.000+", region:"Milano" },
-  { id:"vodafone", name:"Vodafone Italia", sector:"Telecomunicazioni", size:"Large", platform:"Ariba", revenue:"~5B€", employees:"6.000+", region:"Milano" },
-  { id:"windtre", name:"Wind Tre", sector:"Telecomunicazioni", size:"Large", platform:"Ariba", revenue:"~4B€", employees:"7.000+", region:"Milano" },
-  { id:"fastweb", name:"Fastweb", sector:"Telecomunicazioni", size:"Medium-Large", platform:"Ariba", revenue:"~2B€", employees:"2.500+", region:"Milano" },
-  { id:"bnl", name:"BNL (BNP Paribas Italia)", sector:"Bancario/Finance", size:"Large", platform:"Ariba", revenue:"~2.5B€", employees:"10.000+", region:"Roma" },
-  { id:"bper", name:"BPER Banca", sector:"Bancario/Finance", size:"Large", platform:"Ariba", revenue:"~3B€", employees:"22.000+", region:"Modena" },
-  { id:"bancopm", name:"Banco BPM", sector:"Bancario/Finance", size:"Large", platform:"Ariba", revenue:"~4B€", employees:"20.000+", region:"Milano" },
-  { id:"mps", name:"Monte dei Paschi (MPS)", sector:"Bancario/Finance", size:"Large", platform:"Ariba", revenue:"~2B€", employees:"17.000+", region:"Siena" },
-  { id:"adr", name:"Aeroporti di Roma (ADR)", sector:"Infrastrutture/Trasporti", size:"Large", platform:"Ariba", revenue:"~1B€", employees:"3.000+", region:"Roma" },
-  { id:"rai", name:"RAI", sector:"Media/Broadcasting", size:"Large", platform:"Ariba", revenue:"~2.8B€", employees:"12.000+", region:"Roma" },
-  { id:"nexi", name:"Nexi", sector:"FinTech/Pagamenti", size:"Large", platform:"Ariba", revenue:"~1.5B€", employees:"7.000+", region:"Milano" },
-  { id:"webuild", name:"Webuild", sector:"Costruzioni/Infrastrutture", size:"Large", platform:"Ariba", revenue:"~8B€", employees:"80.000+", region:"Milano" },
-  { id:"brembo", name:"Brembo", sector:"Automotive/Componenti", size:"Large", platform:"Ariba", revenue:"~3.5B€", employees:"14.000+", region:"Bergamo" },
-  { id:"recordati", name:"Recordati", sector:"Farmaceutico", size:"Large", platform:"Ariba", revenue:"~2B€", employees:"4.500+", region:"Milano" },
-  { id:"cnh", name:"CNH Industrial", sector:"Automotive/Macchine Agr.", size:"Large", platform:"Jaggaer", revenue:"~22B€", employees:"40.000+", region:"Torino" },
-  { id:"iveco", name:"IVECO Group", sector:"Automotive/Veicoli Comm.", size:"Large", platform:"Jaggaer", revenue:"~15B€", employees:"34.000+", region:"Torino" },
-  { id:"menarini", name:"Menarini Group", sector:"Farmaceutico", size:"Large", platform:"Jaggaer", revenue:"~4B€", employees:"17.000+", region:"Firenze" },
-  { id:"prada", name:"Prada Group", sector:"Moda/Luxury", size:"Large", platform:"Entrambe", revenue:"~4.5B€", employees:"13.000+", region:"Milano", fromProspect:true },
-  { id:"moncler", name:"Moncler", sector:"Moda/Luxury", size:"Large", platform:"Jaggaer", revenue:"~2.6B€", employees:"7.000+", region:"Milano" },
-  { id:"valentino", name:"Valentino", sector:"Moda/Luxury", size:"Medium-Large", platform:"Entrambe", revenue:"~1.4B€", employees:"3.500+", region:"Roma", fromProspect:true },
-  { id:"zegna", name:"Ermenegildo Zegna", sector:"Moda/Luxury", size:"Large", platform:"Jaggaer", revenue:"~1.5B€", employees:"6.000+", region:"Trivero (BI)" },
-  { id:"ferragamo", name:"Salvatore Ferragamo", sector:"Moda/Luxury", size:"Large", platform:"Jaggaer", revenue:"~1.2B€", employees:"4.000+", region:"Firenze" },
-  { id:"sofidel", name:"Sofidel", sector:"Manifatturiero/Carta", size:"Large", platform:"Ariba", revenue:"~2.5B€", employees:"6.500+", region:"Porcari (LU)", fromProspect:true },
-  { id:"esselunga", name:"Esselunga", sector:"GDO/Retail", size:"Large", platform:"Ariba", revenue:"~9B€", employees:"26.000+", region:"Milano", fromProspect:true },
-  { id:"bauli", name:"Bauli", sector:"Food & Beverage", size:"Large", platform:"Ariba", revenue:"~500M€", employees:"2.500+", region:"Verona", fromProspect:true },
-  { id:"rekeep", name:"Rekeep", sector:"Facility Management", size:"Large", platform:"Ariba", revenue:"~800M€", employees:"25.000+", region:"Bologna", fromProspect:true },
-  { id:"geox", name:"Geox", sector:"Moda/Calzature", size:"Large", platform:"Ariba", revenue:"~750M€", employees:"4.000+", region:"Montebelluna (TV)", fromProspect:true },
-  { id:"ghella", name:"Ghella", sector:"Costruzioni/Infrastrutture", size:"Large", platform:"Ariba", revenue:"~1B€", employees:"3.000+", region:"Roma", fromProspect:true },
-  { id:"armani", name:"Giorgio Armani", sector:"Moda/Luxury", size:"Large", platform:"Ariba", revenue:"~2.5B€", employees:"9.000+", region:"Milano", fromProspect:true },
-  { id:"eurospin", name:"Eurospin", sector:"GDO/Retail", size:"Large", platform:"Ariba", revenue:"~8B€", employees:"20.000+", region:"Trieste", fromProspect:true },
-  { id:"lactalis", name:"Lactalis Italia", sector:"Food & Beverage", size:"Large", platform:"Ariba", revenue:"~3B€", employees:"3.000+", region:"Parma", fromProspect:true },
-  { id:"sacmi", name:"SACMI Imola", sector:"Manifatturiero/Ceramica", size:"Large", platform:"Ariba", revenue:"~1.5B€", employees:"4.500+", region:"Imola (BO)", fromProspect:true },
-  { id:"kedrion", name:"Kedrion", sector:"Farmaceutico/Plasma", size:"Large", platform:"Ariba", revenue:"~700M€", employees:"2.500+", region:"Barga (LU)", fromProspect:true },
-  { id:"mutti", name:"Mutti", sector:"Food & Beverage", size:"Large", platform:"Ariba", revenue:"~500M€", employees:"900+", region:"Montechiarugolo (PR)", fromProspect:true },
-  { id:"piaggio", name:"Piaggio", sector:"Automotive/Moto", size:"Large", platform:"Ariba", revenue:"~1.8B€", employees:"7.000+", region:"Pontedera (PI)", fromProspect:true },
-  { id:"calzedonia", name:"Calzedonia", sector:"Moda/Retail", size:"Large", platform:"Ariba", revenue:"~2B€", employees:"35.000+", region:"Dossobuono (VR)", fromProspect:true },
-  { id:"credem", name:"CREDEM", sector:"Bancario/Finance", size:"Large", platform:"Ariba", revenue:"~1.5B€", employees:"6.000+", region:"Reggio Emilia", fromProspect:true },
-  { id:"fater", name:"Fater", sector:"Beni di Consumo", size:"Large", platform:"Ariba", revenue:"~700M€", employees:"1.500+", region:"Pescara", fromProspect:true },
-  { id:"kiko", name:"KIKO", sector:"Cosmetica/Retail", size:"Large", platform:"Ariba", revenue:"~500M€", employees:"7.000+", region:"Bergamo", fromProspect:true },
-  { id:"alfasigma", name:"Alfasigma", sector:"Farmaceutico", size:"Large", platform:"Ariba", revenue:"~1B€", employees:"3.000+", region:"Bologna", fromProspect:true },
-  { id:"tods", name:"Tod's", sector:"Moda/Luxury", size:"Large", platform:"Ariba", revenue:"~1B€", employees:"4.500+", region:"Sant'Elpidio a Mare (FM)", fromProspect:true },
-  { id:"technogym", name:"Technogym", sector:"Manifatturiero/Sport", size:"Large", platform:"Ariba", revenue:"~700M€", employees:"2.500+", region:"Cesena", fromProspect:true },
-  { id:"carrefour", name:"Carrefour Italia", sector:"GDO/Retail", size:"Large", platform:"Ariba", revenue:"~4B€", employees:"14.000+", region:"Lainate (MI)", fromProspect:true },
-  { id:"orogel", name:"Orogel", sector:"Food & Beverage", size:"Large", platform:"Ariba", revenue:"~700M€", employees:"1.500+", region:"Cesena", fromProspect:true },
-  { id:"percassi", name:"Percassi Management", sector:"Retail/Real Estate", size:"Large", platform:"Ariba", revenue:"~1B€", employees:"3.000+", region:"Bergamo", fromProspect:true },
-  { id:"saraass", name:"Sara Assicurazioni", sector:"Assicurazioni", size:"Large", platform:"Ariba", revenue:"~1B€", employees:"1.200+", region:"Roma", fromProspect:true },
-  { id:"iccrea", name:"Iccrea Banca", sector:"Bancario/Finance", size:"Large", platform:"Ariba", revenue:"~1B€", employees:"2.000+", region:"Roma", fromProspect:true },
-  { id:"permasteelisa", name:"Permasteelisa", sector:"Costruzioni/Facciate", size:"Large", platform:"Ariba", revenue:"~1B€", employees:"5.000+", region:"Vittorio Veneto (TV)", fromProspect:true },
-  { id:"samedf", name:"Same Deutz-Fahr", sector:"Manifatturiero/Agri", size:"Large", platform:"Ariba", revenue:"~1.5B€", employees:"6.000+", region:"Treviglio (BG)", fromProspect:true },
-  { id:"fondfin", name:"Fontana Finanziaria", sector:"Manifatturiero/Viteria", size:"Large", platform:"Ariba", revenue:"~1B€", employees:"2.000+", region:"Veduggio (MB)", fromProspect:true },
-  { id:"stoneisland", name:"Stone Island", sector:"Moda/Luxury", size:"Large", platform:"Ariba", revenue:"~500M€", employees:"1.000+", region:"Ravarino (MO)", fromProspect:true },
-  { id:"fashionbox", name:"Fashion Box (Replay)", sector:"Moda/Retail", size:"Large", platform:"Ariba", revenue:"~400M€", employees:"2.000+", region:"Asolo (TV)", fromProspect:true },
-  { id:"pininfarina", name:"Pininfarina", sector:"Automotive/Design", size:"Medium-Large", platform:"Ariba", revenue:"~100M€", employees:"1.000+", region:"Cambiano (TO)", fromProspect:true },
-  { id:"italpizza", name:"Italpizza", sector:"Food & Beverage", size:"Medium-Large", platform:"Ariba", revenue:"~300M€", employees:"1.200+", region:"Modena", fromProspect:true },
-  { id:"miroglio", name:"Miroglio", sector:"Moda/Tessile", size:"Large", platform:"Ariba", revenue:"~500M€", employees:"4.500+", region:"Alba (CN)", fromProspect:true },
-  { id:"cementir", name:"Cementir (Aalborg Portland)", sector:"Manifatturiero/Cemento", size:"Large", platform:"Ariba", revenue:"~1.5B€", employees:"3.500+", region:"Roma", fromProspect:true },
-  { id:"api", name:"Api Holding", sector:"Energia/Oil & Gas", size:"Large", platform:"Ariba", revenue:"~5B€", employees:"1.500+", region:"Pescara", fromProspect:true },
-  { id:"moleskine", name:"Moleskine", sector:"Moda/Design", size:"Medium-Large", platform:"Ariba", revenue:"~200M€", employees:"600+", region:"Milano", fromProspect:true },
-  { id:"q8", name:"Kuwait Petroleum Italia (Q8)", sector:"Energia/Oil & Gas", size:"Large", platform:"Ariba", revenue:"~5B€", employees:"700+", region:"Roma", fromProspect:true },
-  { id:"polynt", name:"Polynt", sector:"Chimica", size:"Large", platform:"Ariba", revenue:"~1.5B€", employees:"2.000+", region:"Bergamo", fromProspect:true },
-  { id:"tamoil", name:"Tamoil Italia", sector:"Energia/Oil & Gas", size:"Large", platform:"Ariba", revenue:"~4B€", employees:"600+", region:"Milano", fromProspect:true },
-  { id:"ponti", name:"Ponti", sector:"Food & Beverage", size:"Medium-Large", platform:"Ariba", revenue:"~200M€", employees:"600+", region:"Verbania", fromProspect:true },
-  { id:"smat", name:"SMAT", sector:"Utility/Acqua", size:"Large", platform:"Ariba", revenue:"~400M€", employees:"1.500+", region:"Torino", fromProspect:true },
-  { id:"wfp", name:"World Food Programme (WFP)", sector:"Enti/ONG", size:"Large", platform:"Ariba", revenue:"~8B$", employees:"18.000+", region:"Roma", fromProspect:true },
-  { id:"pagopa", name:"PagoPA", sector:"IT/PA Digitale", size:"Medium-Large", platform:"Ariba", revenue:"N/D", employees:"300+", region:"Roma", fromProspect:true },
-  { id:"2igas", name:"2i Rete Gas", sector:"Energia/Gas", size:"Large", platform:"Ariba", revenue:"~500M€", employees:"800+", region:"Milano", fromProspect:true },
-  { id:"acciaitalia", name:"Acciaierie d'Italia", sector:"Manifatturiero/Siderurgia", size:"Large", platform:"Ariba", revenue:"~4B€", employees:"10.000+", region:"Taranto", fromProspect:true },
-  { id:"caviro", name:"Caviro", sector:"Food & Beverage/Vino", size:"Large", platform:"Ariba", revenue:"~400M€", employees:"600+", region:"Faenza (RA)", fromProspect:true },
-  { id:"olon", name:"Olon", sector:"Farmaceutico/CDMO", size:"Large", platform:"Ariba", revenue:"~600M€", employees:"2.000+", region:"Rodano (MI)", fromProspect:true },
+var COMPANIES = [
+  {id:"eni",name:"ENI",sector:"Energia/Oil & Gas",size:"Large",platform:"Ariba",revenue:"~80B\u20ac",employees:"30.000+",region:"Roma"},
+  {id:"enel",name:"Enel",sector:"Energia/Utility",size:"Large",platform:"Ariba",revenue:"~140B\u20ac",employees:"65.000+",region:"Roma"},
+  {id:"stellantis",name:"Fiat / Stellantis",sector:"Automotive",size:"Large",platform:"Ariba",revenue:"~189B\u20ac",employees:"300.000+",region:"Torino"},
+  {id:"poste",name:"Poste Italiane",sector:"Logistica/Servizi",size:"Large",platform:"Ariba",revenue:"~11B\u20ac",employees:"120.000+",region:"Roma"},
+  {id:"tim",name:"Telecom Italia (TIM)",sector:"Telecomunicazioni",size:"Large",platform:"Ariba",revenue:"~14B\u20ac",employees:"40.000+",region:"Milano"},
+  {id:"generali",name:"Generali",sector:"Assicurazioni",size:"Large",platform:"Ariba",revenue:"~93B\u20ac",employees:"82.000+",region:"Trieste"},
+  {id:"intesa",name:"Intesa Sanpaolo",sector:"Bancario/Finance",size:"Large",platform:"Ariba",revenue:"~20B\u20ac",employees:"105.000+",region:"Torino"},
+  {id:"unicredit",name:"UniCredit",sector:"Bancario/Finance",size:"Large",platform:"Ariba",revenue:"~20B\u20ac",employees:"75.000+",region:"Milano"},
+  {id:"fs",name:"Ferrovie dello Stato",sector:"Trasporti",size:"Large",platform:"Ariba",revenue:"~14B\u20ac",employees:"80.000+",region:"Roma"},
+  {id:"leonardo",name:"Leonardo",sector:"Difesa/Aerospazio",size:"Large",platform:"Ariba",revenue:"~15B\u20ac",employees:"51.000+",region:"Roma"},
+  {id:"hera",name:"Hera Group",sector:"Energia/Utility",size:"Large",platform:"Jaggaer",revenue:"~10B\u20ac",employees:"9.000+",region:"Bologna"},
+  {id:"pirelli",name:"Pirelli",sector:"Manifatturiero",size:"Large",platform:"Ariba",revenue:"~6B\u20ac",employees:"30.000+",region:"Milano"},
+  {id:"prysmian",name:"Prysmian",sector:"Manifatturiero",size:"Large",platform:"Ariba",revenue:"~16B\u20ac",employees:"30.000+",region:"Milano"},
+  {id:"autostrade",name:"Autostrade per l'Italia",sector:"Infrastrutture",size:"Large",platform:"Ariba",revenue:"~4B\u20ac",employees:"8.000+",region:"Roma"},
+  {id:"italgas",name:"Italgas",sector:"Energia/Utility",size:"Large",platform:"Ariba",revenue:"~1.4B\u20ac",employees:"4.000+",region:"Torino"},
+  {id:"terna",name:"Terna",sector:"Energia/Utility",size:"Large",platform:"Ariba",revenue:"~2.5B\u20ac",employees:"4.500+",region:"Roma"},
+  {id:"luxottica",name:"EssilorLuxottica",sector:"Moda/Eyewear",size:"Large",platform:"Ariba",revenue:"~24B\u20ac",employees:"190.000+",region:"Milano"},
+  {id:"campari",name:"Campari Group",sector:"Food & Beverage",size:"Large",platform:"Ariba",revenue:"~2.6B\u20ac",employees:"4.000+",region:"Milano"},
+  {id:"mapei",name:"Mapei",sector:"Manifatturiero/Chimica",size:"Medium-Large",platform:"Ariba",revenue:"~3.5B\u20ac",employees:"10.000+",region:"Milano"},
+  {id:"delonghi",name:"De'Longhi",sector:"Elettrodomestici",size:"Medium-Large",platform:"Ariba",revenue:"~3B\u20ac",employees:"9.000+",region:"Treviso"},
+  {id:"ferrari",name:"Ferrari",sector:"Automotive/Luxury",size:"Large",platform:"Jaggaer",revenue:"~6B\u20ac",employees:"5.000+",region:"Maranello"},
+  {id:"lamborghini",name:"Lamborghini",sector:"Automotive/Luxury",size:"Medium-Large",platform:"Jaggaer",revenue:"~2B\u20ac",employees:"2.500+",region:"S.Agata Bolognese"},
+  {id:"barilla",name:"Barilla",sector:"Food & Beverage",size:"Large",platform:"Jaggaer",revenue:"~4B\u20ac",employees:"9.000+",region:"Parma"},
+  {id:"ferrero",name:"Ferrero",sector:"Food & Beverage",size:"Large",platform:"Entrambe",revenue:"~16B\u20ac",employees:"38.000+",region:"Alba (CN)",fromProspect:true},
+  {id:"lavazza",name:"Lavazza",sector:"Food & Beverage",size:"Large",platform:"Entrambe",revenue:"~2.8B\u20ac",employees:"5.000+",region:"Torino",fromProspect:true},
+  {id:"saipem",name:"Saipem",sector:"Energia/Engineering",size:"Large",platform:"Jaggaer",revenue:"~11B\u20ac",employees:"30.000+",region:"San Donato M.se"},
+  {id:"fincantieri",name:"Fincantieri",sector:"Navale/Difesa",size:"Large",platform:"Jaggaer",revenue:"~7B\u20ac",employees:"21.000+",region:"Trieste"},
+  {id:"snam",name:"Snam",sector:"Energia/Infrastrutture",size:"Large",platform:"Jaggaer",revenue:"~3B\u20ac",employees:"3.500+",region:"San Donato M.se"},
+  {id:"chiesi",name:"Chiesi Farmaceutici",sector:"Farmaceutico",size:"Large",platform:"Entrambe",revenue:"~2B\u20ac",employees:"7.000+",region:"Parma",fromProspect:true},
+  {id:"coop",name:"Coop Italia",sector:"GDO/Retail",size:"Large",platform:"Entrambe",revenue:"~14B\u20ac",employees:"60.000+",region:"Bologna",fromProspect:true},
+  {id:"conad",name:"Conad",sector:"GDO/Retail",size:"Large",platform:"Jaggaer",revenue:"~15B\u20ac",employees:"65.000+",region:"Bologna"},
+  {id:"vodafone",name:"Vodafone Italia",sector:"Telecomunicazioni",size:"Large",platform:"Ariba",revenue:"~5B\u20ac",employees:"6.000+",region:"Milano"},
+  {id:"windtre",name:"Wind Tre",sector:"Telecomunicazioni",size:"Large",platform:"Ariba",revenue:"~4B\u20ac",employees:"7.000+",region:"Milano"},
+  {id:"bper",name:"BPER Banca",sector:"Bancario/Finance",size:"Large",platform:"Ariba",revenue:"~3B\u20ac",employees:"22.000+",region:"Modena"},
+  {id:"bancopm",name:"Banco BPM",sector:"Bancario/Finance",size:"Large",platform:"Ariba",revenue:"~4B\u20ac",employees:"20.000+",region:"Milano"},
+  {id:"rai",name:"RAI",sector:"Media/Broadcasting",size:"Large",platform:"Ariba",revenue:"~2.8B\u20ac",employees:"12.000+",region:"Roma"},
+  {id:"nexi",name:"Nexi",sector:"FinTech/Pagamenti",size:"Large",platform:"Ariba",revenue:"~1.5B\u20ac",employees:"7.000+",region:"Milano"},
+  {id:"webuild",name:"Webuild",sector:"Costruzioni/Infrastrutture",size:"Large",platform:"Ariba",revenue:"~8B\u20ac",employees:"80.000+",region:"Milano"},
+  {id:"brembo",name:"Brembo",sector:"Automotive/Componenti",size:"Large",platform:"Ariba",revenue:"~3.5B\u20ac",employees:"14.000+",region:"Bergamo"},
+  {id:"cnh",name:"CNH Industrial",sector:"Automotive/Macchine Agr.",size:"Large",platform:"Jaggaer",revenue:"~22B\u20ac",employees:"40.000+",region:"Torino"},
+  {id:"iveco",name:"IVECO Group",sector:"Automotive/Veicoli Comm.",size:"Large",platform:"Jaggaer",revenue:"~15B\u20ac",employees:"34.000+",region:"Torino"},
+  {id:"menarini",name:"Menarini Group",sector:"Farmaceutico",size:"Large",platform:"Jaggaer",revenue:"~4B\u20ac",employees:"17.000+",region:"Firenze"},
+  {id:"prada",name:"Prada Group",sector:"Moda/Luxury",size:"Large",platform:"Entrambe",revenue:"~4.5B\u20ac",employees:"13.000+",region:"Milano",fromProspect:true},
+  {id:"moncler",name:"Moncler",sector:"Moda/Luxury",size:"Large",platform:"Jaggaer",revenue:"~2.6B\u20ac",employees:"7.000+",region:"Milano"},
+  {id:"valentino",name:"Valentino",sector:"Moda/Luxury",size:"Medium-Large",platform:"Entrambe",revenue:"~1.4B\u20ac",employees:"3.500+",region:"Roma",fromProspect:true},
+  {id:"sofidel",name:"Sofidel",sector:"Manifatturiero/Carta",size:"Large",platform:"Ariba",revenue:"~2.5B\u20ac",employees:"6.500+",region:"Porcari (LU)",fromProspect:true},
+  {id:"esselunga",name:"Esselunga",sector:"GDO/Retail",size:"Large",platform:"Ariba",revenue:"~9B\u20ac",employees:"26.000+",region:"Milano",fromProspect:true},
+  {id:"bauli",name:"Bauli",sector:"Food & Beverage",size:"Large",platform:"Ariba",revenue:"~500M\u20ac",employees:"2.500+",region:"Verona",fromProspect:true},
+  {id:"rekeep",name:"Rekeep",sector:"Facility Management",size:"Large",platform:"Ariba",revenue:"~800M\u20ac",employees:"25.000+",region:"Bologna",fromProspect:true},
+  {id:"geox",name:"Geox",sector:"Moda/Calzature",size:"Large",platform:"Ariba",revenue:"~750M\u20ac",employees:"4.000+",region:"Montebelluna (TV)",fromProspect:true},
+  {id:"armani",name:"Giorgio Armani",sector:"Moda/Luxury",size:"Large",platform:"Ariba",revenue:"~2.5B\u20ac",employees:"9.000+",region:"Milano",fromProspect:true},
+  {id:"eurospin",name:"Eurospin",sector:"GDO/Retail",size:"Large",platform:"Ariba",revenue:"~8B\u20ac",employees:"20.000+",region:"Trieste",fromProspect:true},
+  {id:"lactalis",name:"Lactalis Italia",sector:"Food & Beverage",size:"Large",platform:"Ariba",revenue:"~3B\u20ac",employees:"3.000+",region:"Parma",fromProspect:true},
+  {id:"sacmi",name:"SACMI Imola",sector:"Manifatturiero/Ceramica",size:"Large",platform:"Ariba",revenue:"~1.5B\u20ac",employees:"4.500+",region:"Imola (BO)",fromProspect:true},
+  {id:"mutti",name:"Mutti",sector:"Food & Beverage",size:"Large",platform:"Ariba",revenue:"~500M\u20ac",employees:"900+",region:"Montechiarugolo (PR)",fromProspect:true},
+  {id:"piaggio",name:"Piaggio",sector:"Automotive/Moto",size:"Large",platform:"Ariba",revenue:"~1.8B\u20ac",employees:"7.000+",region:"Pontedera (PI)",fromProspect:true},
+  {id:"calzedonia",name:"Calzedonia",sector:"Moda/Retail",size:"Large",platform:"Ariba",revenue:"~2B\u20ac",employees:"35.000+",region:"Dossobuono (VR)",fromProspect:true},
+  {id:"credem",name:"CREDEM",sector:"Bancario/Finance",size:"Large",platform:"Ariba",revenue:"~1.5B\u20ac",employees:"6.000+",region:"Reggio Emilia",fromProspect:true},
+  {id:"kiko",name:"KIKO",sector:"Cosmetica/Retail",size:"Large",platform:"Ariba",revenue:"~500M\u20ac",employees:"7.000+",region:"Bergamo",fromProspect:true},
+  {id:"alfasigma",name:"Alfasigma",sector:"Farmaceutico",size:"Large",platform:"Ariba",revenue:"~1B\u20ac",employees:"3.000+",region:"Bologna",fromProspect:true},
+  {id:"tods",name:"Tod's",sector:"Moda/Luxury",size:"Large",platform:"Ariba",revenue:"~1B\u20ac",employees:"4.500+",region:"Sant'Elpidio a Mare (FM)",fromProspect:true},
+  {id:"technogym",name:"Technogym",sector:"Manifatturiero/Sport",size:"Large",platform:"Ariba",revenue:"~700M\u20ac",employees:"2.500+",region:"Cesena",fromProspect:true},
+  {id:"carrefour",name:"Carrefour Italia",sector:"GDO/Retail",size:"Large",platform:"Ariba",revenue:"~4B\u20ac",employees:"14.000+",region:"Lainate (MI)",fromProspect:true},
+  {id:"percassi",name:"Percassi Management",sector:"Retail/Real Estate",size:"Large",platform:"Ariba",revenue:"~1B\u20ac",employees:"3.000+",region:"Bergamo",fromProspect:true},
+  {id:"saraass",name:"Sara Assicurazioni",sector:"Assicurazioni",size:"Large",platform:"Ariba",revenue:"~1B\u20ac",employees:"1.200+",region:"Roma",fromProspect:true},
+  {id:"iccrea",name:"Iccrea Banca",sector:"Bancario/Finance",size:"Large",platform:"Ariba",revenue:"~1B\u20ac",employees:"2.000+",region:"Roma",fromProspect:true},
+  {id:"samedf",name:"Same Deutz-Fahr",sector:"Manifatturiero/Agri",size:"Large",platform:"Ariba",revenue:"~1.5B\u20ac",employees:"6.000+",region:"Treviglio (BG)",fromProspect:true},
+  {id:"piaggio2",name:"Piaggio",sector:"Automotive/Moto",size:"Large",platform:"Ariba",revenue:"~1.8B\u20ac",employees:"7.000+",region:"Pontedera (PI)",fromProspect:true},
+  {id:"q8",name:"Kuwait Petroleum Italia (Q8)",sector:"Energia/Oil & Gas",size:"Large",platform:"Ariba",revenue:"~5B\u20ac",employees:"700+",region:"Roma",fromProspect:true},
+  {id:"polynt",name:"Polynt",sector:"Chimica",size:"Large",platform:"Ariba",revenue:"~1.5B\u20ac",employees:"2.000+",region:"Bergamo",fromProspect:true},
+  {id:"mutti2",name:"Mutti",sector:"Food & Beverage",size:"Large",platform:"Ariba",revenue:"~500M\u20ac",employees:"900+",region:"Montechiarugolo (PR)",fromProspect:true},
+  {id:"smat",name:"SMAT",sector:"Utility/Acqua",size:"Large",platform:"Ariba",revenue:"~400M\u20ac",employees:"1.500+",region:"Torino",fromProspect:true},
+  {id:"wfp",name:"World Food Programme",sector:"Enti/ONG",size:"Large",platform:"Ariba",revenue:"~8B$",employees:"18.000+",region:"Roma",fromProspect:true},
+  {id:"acciaitalia",name:"Acciaierie d'Italia",sector:"Manifatturiero/Siderurgia",size:"Large",platform:"Ariba",revenue:"~4B\u20ac",employees:"10.000+",region:"Taranto",fromProspect:true},
+  {id:"caviro",name:"Caviro",sector:"Food & Beverage/Vino",size:"Large",platform:"Ariba",revenue:"~400M\u20ac",employees:"600+",region:"Faenza (RA)",fromProspect:true}
 ];
 
-const ACTIONS = ["—","📞 Da chiamare","📧 Email da inviare","📄 Proposta in preparazione","📨 Proposta inviata","🤝 Riunione fissata","⏳ In attesa di risposta","🔄 Follow-up","✅ Chiuso positivo","❌ Chiuso negativo"];
-const STATUSES = { "":"—", "prospect":"📋 Prospect", "lavorazione":"🔵 In lavorazione", "proposta":"🟣 Proposta inviata", "won":"✅ Won", "ko":"❌ KO", "standby":"⏸ Standby" };
-const OWNERS = ["—","Marco","Silvia","Davide","Angela","Rossella","Nicola","Paolo","Paola","Annalisa","Matteo","Simone","Fabio","Giacomo","Sara","Enrico","Sonia","Erlinda","Renzo","Gianluca"];
+var ACTIONS = ["—","Da chiamare","Email da inviare","Proposta in preparazione","Proposta inviata","Riunione fissata","In attesa di risposta","Follow-up","Chiuso positivo","Chiuso negativo"];
+var STATUSES = {"":"—","prospect":"Prospect","lavorazione":"In lavorazione","proposta":"Proposta inviata","won":"Won","ko":"KO","standby":"Standby"};
+var OWNERS = ["—","Veronica","Marco","Silvia","Davide","Angela","Rossella","Nicola","Paolo","Paola","Annalisa","Matteo","Simone","Fabio","Giacomo","Sara","Enrico","Sonia","Erlinda","Renzo","Gianluca"];
+var KNOWN_USERS = ["Veronica","Marco","Silvia","Davide","Angela","Rossella","Nicola","Paola"];
 
-let db, currentUser = "", crmData = {}, unsubscribe = null, modalCompanyId = null, showProspectOnly = false;
+var currentUser="", crmData={}, showProspectOnly=false, noteCompanyId=null, editCompanyId=null;
+var customList=[];
+try{customList=JSON.parse(localStorage.getItem("customCompanies")||"[]");}catch(e){}
+customList.forEach(function(cc){if(!COMPANIES.find(function(c){return c.id===cc.id;}))COMPANIES.push(cc);});
 
-// ─── INIT ──────────────────────────────────────────────────────────
-window.startSession = function() {
-  const name = document.getElementById('nameInput').value.trim();
-  if (!name) { alert("Inserisci il tuo nome per continuare."); return; }
-  currentUser = name;
-  localStorage.setItem('crmUser', name);
-  launchApp();
-};
-
-window.changeUser = function() {
-  document.getElementById('app').style.display = 'none';
-  document.getElementById('setupScreen').style.display = 'flex';
-};
-
-window.toggleProspect = function() {
-  showProspectOnly = !showProspectOnly;
-  document.getElementById('prospectBtn').classList.toggle('active', showProspectOnly);
-  renderTable();
-};
-
-function launchApp() {
-  document.getElementById('setupScreen').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
-  document.getElementById('currentUser').textContent = currentUser;
-
-  // Populate owner filter
-  const ownerSel = document.getElementById('filterOwner');
-  OWNERS.forEach(o => { if(o!=="—") { const opt=document.createElement('option'); opt.value=o; opt.textContent=o; ownerSel.appendChild(opt); } });
-
-  // Populate sector filter
-  const sectors = [...new Set(COMPANIES.map(c => c.sector))].sort();
-  const sectorSel = document.getElementById('filterSector');
-  sectors.forEach(s => { const opt=document.createElement('option'); opt.value=s; opt.textContent=s; sectorSel.appendChild(opt); });
-
-  try {
-    const app = initializeApp(firebaseConfig);
-    db = getFirestore(app);
-    setSyncStatus('saving', 'Connessione…');
-    listenToData();
-    loadCustomCompanies();
-  } catch(e) {
-    // Firebase not configured — use localStorage fallback
-    setSyncStatus('off', 'Modalità locale (solo tu)');
-    crmData = JSON.parse(localStorage.getItem('crmData') || '{}');
-    showTable();
-    renderTable();
-  }
+function buildTeamChips(){
+  var tl=document.getElementById("teamList");
+  KNOWN_USERS.forEach(function(u){
+    var d=document.createElement("div");d.className="team-chip";d.textContent=u;
+    d.onclick=function(){document.getElementById("nameInput").value=u;startSession();};
+    tl.appendChild(d);
+  });
 }
-
-function listenToData() {
-  const ref = doc(db, 'crm', 'data');
-  unsubscribe = onSnapshot(ref, (snap) => {
-    if (snap.exists()) {
-      crmData = snap.data();
-    } else {
-      crmData = {};
-    }
-    setSyncStatus('ok', 'Sincronizzato');
-    showTable();
+function startSession(){
+  var name=document.getElementById("nameInput").value.trim();
+  if(!name){alert("Inserisci il tuo nome.");return;}
+  currentUser=name;localStorage.setItem("crmUser",name);launchApp();
+}
+function changeUser(){document.getElementById("app").style.display="none";document.getElementById("setupScreen").style.display="flex";}
+function launchApp(){
+  document.getElementById("setupScreen").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("currentUserLabel").textContent=currentUser;
+  var owSel=document.getElementById("fOwner");
+  OWNERS.forEach(function(o){if(o!=="—"){var op=document.createElement("option");op.value=o;op.textContent=o;owSel.appendChild(op);}});
+  var secs=[];COMPANIES.forEach(function(c){if(secs.indexOf(c.sector)===-1)secs.push(c.sector);});secs.sort();
+  var secSel=document.getElementById("fSector");
+  secs.forEach(function(s){var op=document.createElement("option");op.value=s;op.textContent=s;secSel.appendChild(op);});
+  setSyncStatus("saving","Connessione...");
+  db.collection("crm").doc("data").onSnapshot(function(snap){
+    crmData=snap.exists?snap.data():{};setSyncStatus("ok","Sincronizzato");
+    document.getElementById("loadingDiv").style.display="none";
+    document.getElementById("mainTable").style.display="table";
     renderTable();
-  }, (err) => {
-    setSyncStatus('off', 'Errore connessione — modalità locale');
-    crmData = JSON.parse(localStorage.getItem('crmData') || '{}');
-    showTable();
+  },function(){
+    setSyncStatus("off","Modalita locale");
+    try{crmData=JSON.parse(localStorage.getItem("crmData")||"{}");}catch(e){crmData={};}
+    document.getElementById("loadingDiv").style.display="none";
+    document.getElementById("mainTable").style.display="table";
     renderTable();
   });
 }
-
-async function saveToFirebase(companyId, field, value) {
-  setSyncStatus('saving', 'Salvataggio…');
-  try {
-    const ref = doc(db, 'crm', 'data');
-    await setDoc(ref, {
-      [companyId]: {
-        ...(crmData[companyId] || {}),
-        [field]: value,
-        updatedBy: currentUser,
-        updatedAt: new Date().toISOString()
-      }
-    }, { merge: true });
-    setSyncStatus('ok', 'Salvato ✓');
-  } catch(e) {
-    // Fallback to localStorage
-    if (!crmData[companyId]) crmData[companyId] = {};
-    crmData[companyId][field] = value;
-    crmData[companyId].updatedBy = currentUser;
-    crmData[companyId].updatedAt = new Date().toISOString();
-    localStorage.setItem('crmData', JSON.stringify(crmData));
-    setSyncStatus('off', 'Salvato in locale');
-  }
+function saveField(id,field,value){
+  setSyncStatus("saving","Salvataggio...");
+  if(!crmData[id])crmData[id]={};
+  crmData[id][field]=value;crmData[id].updatedBy=currentUser;crmData[id].updatedAt=new Date().toISOString();
+  var p={};p[id]=crmData[id];
+  db.collection("crm").doc("data").set(p,{merge:true})
+    .then(function(){setSyncStatus("ok","Salvato");})
+    .catch(function(){localStorage.setItem("crmData",JSON.stringify(crmData));setSyncStatus("off","Salvato in locale");});
 }
-
-// ─── RENDER ────────────────────────────────────────────────────────
-function showTable() {
-  document.getElementById('loading').style.display = 'none';
-  document.getElementById('mainTable').style.display = 'table';
+function saveAllFields(id,fields){
+  if(!crmData[id])crmData[id]={};
+  Object.assign(crmData[id],fields,{updatedBy:currentUser,updatedAt:new Date().toISOString()});
+  var p={};p[id]=crmData[id];
+  db.collection("crm").doc("data").set(p,{merge:true})
+    .then(function(){setSyncStatus("ok","Salvato");})
+    .catch(function(){localStorage.setItem("crmData",JSON.stringify(crmData));setSyncStatus("off","Salvato in locale");});
 }
-
-window.renderTable = function() {
-  const search = document.getElementById('searchInput').value.toLowerCase();
-  const platFilter = document.getElementById('filterPlatform').value;
-  const statusFilter = document.getElementById('filterStatus').value;
-  const ownerFilter = document.getElementById('filterOwner').value;
-  const sectorFilter = document.getElementById('filterSector').value;
-
-  const filtered = COMPANIES.filter(c => {
-    const d = crmData[c.id] || {};
-    const matchSearch = !search ||
-      c.name.toLowerCase().includes(search) ||
-      c.sector.toLowerCase().includes(search) ||
-      c.region.toLowerCase().includes(search) ||
-      (d.note||'').toLowerCase().includes(search);
-    const matchPlat = !platFilter || c.platform === platFilter;
-    const matchStatus = !statusFilter || (d.status||'') === statusFilter;
-    const matchOwner = !ownerFilter || (d.owner||'') === ownerFilter;
-    const matchSector = !sectorFilter || c.sector === sectorFilter;
-    const matchProspect = !showProspectOnly || c.fromProspect;
-    return matchSearch && matchPlat && matchStatus && matchOwner && matchSector && matchProspect;
+function renderTable(){
+  var search=document.getElementById("fSearch").value.toLowerCase();
+  var plat=document.getElementById("fPlatform").value;
+  var status=document.getElementById("fStatus").value;
+  var owner=document.getElementById("fOwner").value;
+  var sector=document.getElementById("fSector").value;
+  var list=COMPANIES.filter(function(c){
+    var d=crmData[c.id]||{};
+    if(search&&!(c.name.toLowerCase().includes(search)||c.sector.toLowerCase().includes(search)||c.region.toLowerCase().includes(search)||(d.note||"").toLowerCase().includes(search)))return false;
+    if(plat&&c.platform!==plat)return false;
+    if(status&&(d.status||"")!==status)return false;
+    if(owner&&(d.owner||"")!==owner)return false;
+    if(sector&&c.sector!==sector)return false;
+    if(showProspectOnly&&!c.fromProspect)return false;
+    return true;
   });
-
-  // Stats
-  document.getElementById('statTotal').textContent = filtered.length;
-  document.getElementById('statAriba').textContent = filtered.filter(c=>c.platform==='Ariba'||c.platform==='Entrambe').length;
-  document.getElementById('statJaggaer').textContent = filtered.filter(c=>c.platform==='Jaggaer'||c.platform==='Entrambe').length;
-  document.getElementById('statWon').textContent = filtered.filter(c=>(crmData[c.id]||{}).status==='won').length;
-
-  const tbody = document.getElementById('tableBody');
-  if (filtered.length === 0) {
-    tbody.innerHTML = '';
-    document.getElementById('emptyMsg').style.display = 'block';
-    return;
-  }
-  document.getElementById('emptyMsg').style.display = 'none';
-
-  tbody.innerHTML = filtered.map(c => {
-    const d = crmData[c.id] || {};
-    const platClass = c.platform === 'Ariba' ? 'badge-ariba' : c.platform === 'Jaggaer' ? 'badge-jaggaer' : 'badge-entrambe';
-    const statusClass = 's-' + (d.status||'');
-    const noteText = d.note || '';
-    const updAt = d.updatedAt ? formatDate(d.updatedAt) : '—';
-    const updBy = d.updatedBy || '';
-
-    const ownerOptions = OWNERS.map(o => `<option value="${o}" ${(d.owner||'—')===o?'selected':''}>${o}</option>`).join('');
-    const actionOptions = ACTIONS.map(a => `<option value="${a}" ${(d.action||'—')===a?'selected':''}>${a}</option>`).join('');
-    const statusOptions = Object.entries(STATUSES).map(([v,l]) => `<option value="${v}" ${(d.status||'')===v?'selected':''}>${l}</option>`).join('');
-
-    return `<tr>
-      <td>
-        <div class="company-name">${c.name}</div>
-        <div class="company-sector">${c.sector}</div>
-        ${c.fromProspect ? '<span class="badge-platform" style="font-size:9px;background:#fff3cd;color:#856404;margin-top:2px;display:inline-block;">📋 PROSPECT</span>' : ''}
-      </td>
-      <td><span class="badge-platform ${platClass}">${c.platform}</span></td>
-      <td class="company-region">${c.region}</td>
-      <td>
-        <select class="status-select ${statusClass}" onchange="updateField('${c.id}','status',this.value);this.className='status-select s-'+this.value">
-          ${statusOptions}
-        </select>
-      </td>
-      <td>
-        <select class="action-select" onchange="updateField('${c.id}','action',this.value)">
-          ${actionOptions}
-        </select>
-      </td>
-      <td>
-        <select class="owner-select" onchange="updateField('${c.id}','owner',this.value)">
-          ${ownerOptions}
-        </select>
-      </td>
-      <td class="note-cell">
-        <div class="note-display ${!noteText?'empty':''}" onclick="openModal('${c.id}','${c.name.replace(/'/g,"\\'")}')">
-          ${noteText || 'Clicca per aggiungere nota…'}
-        </div>
-      </td>
-      <td style="font-size:11px;color:var(--muted);white-space:nowrap;">
-        ${updAt}<br><span style="color:var(--ariba);font-weight:600;">${updBy}</span>
-      </td>
-      <td>
-        <div class="row-actions">
-          <button class="btn-edit" onclick="openEditModal('${c.id}')">✏️</button>
-          <buttobtn-del" onclick="deleteCompany(this.dataset.id, this.dataset.name)" data-id="${c.id}" data-name="${c.name}">🗑️</button>
-        </div>
-      </td>
-    </tr>`;
-  }).join('');
-};
-
-// ─── FIELD UPDATE ──────────────────────────────────────────────────
-window.updateField = function(companyId, field, value) {
-  if (!crmData[companyId]) crmData[companyId] = {};
-  crmData[companyId][field] = value;
-  saveToFirebase(companyId, field, value);
-};
-
-// ─── NOTE MODAL ────────────────────────────────────────────────────
-window.openModal = function(id, name) {
-  modalCompanyId = id;
-  document.getElementById('modalTitle').textContent = '📝 Note — ' + name;
-  document.getElementById('modalTextarea').value = (crmData[id]||{}).note || '';
-  document.getElementById('noteModal').style.display = 'flex';
-  setTimeout(() => document.getElementById('modalTextarea').focus(), 100);
-};
-
-window.closeModal = function(e) {
-  if (e && e.target !== document.getElementById('noteModal')) return;
-  document.getElementById('noteModal').style.display = 'none';
-  modalCompanyId = null;
-};
-
-window.saveNote = function() {
-  if (!modalCompanyId) return;
-  const note = document.getElementById('modalTextarea').value.trim();
-  updateField(modalCompanyId, 'note', note);
-  document.getElementById('noteModal').style.display = 'none';
-  // Re-render to update display
-  setTimeout(renderTable, 300);
-  modalCompanyId = null;
-};
-
-// ─── HELPERS ───────────────────────────────────────────────────────
-function setSyncStatus(status, label) {
-  const dot = document.getElementById('syncDot');
-  dot.className = 'sync-dot sync-' + status;
-  document.getElementById('syncLabel').textContent = label;
+  document.getElementById("sTotal").textContent=list.length;
+  document.getElementById("sAriba").textContent=list.filter(function(c){return c.platform==="Ariba"||c.platform==="Entrambe";}).length;
+  document.getElementById("sJaggaer").textContent=list.filter(function(c){return c.platform==="Jaggaer"||c.platform==="Entrambe";}).length;
+  document.getElementById("sWon").textContent=list.filter(function(c){return(crmData[c.id]||{}).status==="won";}).length;
+  var tbody=document.getElementById("tBody");
+  if(list.length===0){tbody.innerHTML="";document.getElementById("emptyMsg").style.display="block";return;}
+  document.getElementById("emptyMsg").style.display="none";
+  function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function fdt(iso){try{var d=new Date(iso);return d.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});}catch(e){return"—";}}
+  tbody.innerHTML=list.map(function(c){
+    var d=crmData[c.id]||{};
+    var bc=c.platform==="Ariba"?"b-ariba":c.platform==="Jaggaer"?"b-jaggaer":"b-entrambe";
+    var sc="s-"+(d.status||"");
+    var note=d.note||"";
+    var owOpts=OWNERS.map(function(o){return "<option value='"+o+"'"+((d.owner||"—")===o?" selected":"")+">"+o+"</option>";}).join("");
+    var acOpts=ACTIONS.map(function(a){return "<option value='"+a+"'"+((d.action||"—")===a?" selected":"")+">"+esc(a)+"</option>";}).join("");
+    var stOpts=Object.keys(STATUSES).map(function(v){return "<option value='"+v+"'"+((d.status||"")===v?" selected":"")+">"+STATUSES[v]+"</option>";}).join("");
+    return "<tr>"
+      +"<td><div class='company-name'>"+esc(c.name)+"</div><div class='company-sub'>"+esc(c.sector)+"</div>"+(c.fromProspect?"<span class='badge b-prospect' style='margin-top:2px'>PROSPECT</span>":"")+"</td>"
+      +"<td><span class='badge "+bc+"'>"+c.platform+"</span></td>"
+      +"<td class='company-sub'>"+esc(c.region)+"</td>"
+      +"<td><select class='sel-status "+sc+"' data-id='"+c.id+"' onchange='onSC(this)'>"+stOpts+"</select></td>"
+      +"<td><select class='sel-action' data-id='"+c.id+"' onchange='onFC(this,\"action\")'>"+acOpts+"</select></td>"
+      +"<td><select class='sel-owner' data-id='"+c.id+"' onchange='onFC(this,\"owner\")'>"+owOpts+"</select></td>"
+      +"<td class='note-cell'><div class='note-disp"+(note?"":" note-empty")+"' data-id='"+c.id+"' data-name='"+esc(c.name)+"' onclick='openNoteModal(this.dataset.id,this.dataset.name)'>"+(note?esc(note):"Clicca per aggiungere nota...")+"</div></td>"
+      +"<td style='font-size:11px;color:var(--muted);white-space:nowrap'>"+fdt(d.updatedAt)+"<br><span style='color:var(--ariba);font-weight:600'>"+esc(d.updatedBy||"")+"</span></td>"
+      +"<td><div class='row-btns'><button class='btn-edit' data-id='"+c.id+"' onclick='openEditModal(this.dataset.id)'>Edit</button><button class='btn-del' data-id='"+c.id+"' data-name='"+esc(c.name)+"' onclick='deleteCompany(this.dataset.id,this.dataset.name)'>Del</button></div></td>"
+      +"</tr>";
+  }).join("");
 }
-
-function formatDate(iso) {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleDateString('it-IT', { day:'2-digit', month:'2-digit' }) + ' ' +
-           d.toLocaleTimeString('it-IT', { hour:'2-digit', minute:'2-digit' });
-  } catch { return '—'; }
+function onSC(sel){var id=sel.dataset.id;sel.className="sel-status s-"+sel.value;saveField(id,"status",sel.value);}
+function onFC(sel,field){saveField(sel.dataset.id,field,sel.value);}
+function toggleProspect(){showProspectOnly=!showProspectOnly;document.getElementById("prospectBtn").classList.toggle("active",showProspectOnly);renderTable();}
+function openNoteModal(id,name){noteCompanyId=id;document.getElementById("noteTitle").textContent="Note — "+name;document.getElementById("noteTA").value=(crmData[id]||{}).note||"";document.getElementById("noteOverlay").style.display="flex";setTimeout(function(){document.getElementById("noteTA").focus();},80);}
+function closeNoteModal(e){if(e&&e.target!==document.getElementById("noteOverlay"))return;document.getElementById("noteOverlay").style.display="none";noteCompanyId=null;}
+function saveNote(){if(!noteCompanyId)return;saveField(noteCompanyId,"note",document.getElementById("noteTA").value.trim());document.getElementById("noteOverlay").style.display="none";setTimeout(renderTable,400);noteCompanyId=null;}
+function openEditModal(id){
+  editCompanyId=id;var isNew=!id;
+  document.getElementById("editTitle").textContent=isNew?"Nuova azienda":"Modifica azienda";
+  document.getElementById("editDelBtn").style.display=isNew?"none":"inline-block";
+  var owSel=document.getElementById("ef-owner");owSel.innerHTML=OWNERS.map(function(o){return "<option value='"+o+"'>"+o+"</option>";}).join("");
+  var acSel=document.getElementById("ef-action");acSel.innerHTML=ACTIONS.map(function(a){return "<option value='"+a+"'>"+a+"</option>";}).join("");
+  if(isNew){
+    ["ef-name","ef-sector","ef-region","ef-revenue","ef-employees","ef-note"].forEach(function(i){document.getElementById(i).value="";});
+    document.getElementById("ef-platform").value="Ariba";document.getElementById("ef-size").value="Large";
+    document.getElementById("ef-status").value="";document.getElementById("ef-owner").value="—";document.getElementById("ef-action").value="—";
+  }else{
+    var c=COMPANIES.find(function(x){return x.id===id;});var d=crmData[id]||{};if(!c)return;
+    document.getElementById("ef-name").value=c.name;document.getElementById("ef-sector").value=c.sector;document.getElementById("ef-region").value=c.region;
+    document.getElementById("ef-revenue").value=c.revenue||"";document.getElementById("ef-employees").value=c.employees||"";
+    document.getElementById("ef-platform").value=c.platform;document.getElementById("ef-size").value=c.size||"Large";
+    document.getElementById("ef-status").value=d.status||"";document.getElementById("ef-owner").value=d.owner||"—";
+    document.getElementById("ef-action").value=d.action||"—";document.getElementById("ef-note").value=d.note||"";
+  }
+  document.getElementById("editOverlay").style.display="flex";setTimeout(function(){document.getElementById("ef-name").focus();},80);
 }
-
-
-// ─── COMPANIES RUNTIME (mutable copy) ─────────────────────────────
-let CUSTOM_COMPANIES = JSON.parse(localStorage.getItem('customCompanies') || '[]');
-// Merge into COMPANIES array
-CUSTOM_COMPANIES.forEach(cc => {
-  if (!COMPANIES.find(c => c.id === cc.id)) COMPANIES.push(cc);
-});
-
-async function saveCustomCompanies() {
-  localStorage.setItem('customCompanies', JSON.stringify(CUSTOM_COMPANIES));
-  // Also persist to Firebase if available
-  if (db) {
-    try {
-      const ref = doc(db, 'crm', '__companies__');
-      await setDoc(ref, { list: CUSTOM_COMPANIES }, { merge: false });
-    } catch(e) {}
-  }
+function closeEditModal(e){if(e&&e.target!==document.getElementById("editOverlay"))return;document.getElementById("editOverlay").style.display="none";editCompanyId=null;}
+function saveEditModal(){
+  var name=document.getElementById("ef-name").value.trim();
+  var sector=document.getElementById("ef-sector").value.trim();
+  var region=document.getElementById("ef-region").value.trim();
+  if(!name||!sector||!region){alert("Compila Nome, Settore e Regione.");return;}
+  var isNew=!editCompanyId;var id=isNew?"custom_"+Date.now():editCompanyId;
+  var cd={id:id,name:name,sector:sector,region:region,revenue:document.getElementById("ef-revenue").value.trim()||"N/D",employees:document.getElementById("ef-employees").value.trim()||"N/D",platform:document.getElementById("ef-platform").value,size:document.getElementById("ef-size").value,fromProspect:false,custom:true};
+  if(isNew){COMPANIES.push(cd);customList.push(cd);}
+  else{var idx=COMPANIES.findIndex(function(c){return c.id===id;});if(idx!==-1)Object.assign(COMPANIES[idx],cd);var cidx=customList.findIndex(function(c){return c.id===id;});if(cidx!==-1)Object.assign(customList[cidx],cd);else if(cd.custom)customList.push(cd);}
+  localStorage.setItem("customCompanies",JSON.stringify(customList));
+  saveAllFields(id,{status:document.getElementById("ef-status").value,owner:document.getElementById("ef-owner").value,action:document.getElementById("ef-action").value,note:document.getElementById("ef-note").value.trim()});
+  document.getElementById("editOverlay").style.display="none";editCompanyId=null;renderTable();
 }
-
-async function loadCustomCompanies() {
-  if (db) {
-    try {
-      const ref = doc(db, 'crm', '__companies__');
-      const snap = await getDoc(ref);
-      if (snap.exists() && snap.data().list) {
-        const remote = snap.data().list;
-        remote.forEach(cc => {
-          if (!COMPANIES.find(c => c.id === cc.id)) COMPANIES.push(cc);
-        });
-        CUSTOM_COMPANIES = remote;
-        localStorage.setItem('customCompanies', JSON.stringify(remote));
-      }
-    } catch(e) {}
-  }
+function deleteFromModal(){if(!editCompanyId)return;var c=COMPANIES.find(function(x){return x.id===editCompanyId;});deleteCompany(editCompanyId,c?c.name:editCompanyId);document.getElementById("editOverlay").style.display="none";}
+function deleteCompany(id,name){
+  if(!confirm("Eliminare \""+name+"\"?"))return;
+  var idx=COMPANIES.findIndex(function(c){return c.id===id;});if(idx!==-1)COMPANIES.splice(idx,1);
+  var cidx=customList.findIndex(function(c){return c.id===id;});if(cidx!==-1)customList.splice(cidx,1);
+  localStorage.setItem("customCompanies",JSON.stringify(customList));
+  if(crmData[id])delete crmData[id];renderTable();
 }
-
-// ─── EDIT MODAL ───────────────────────────────────────────────────
-let editingCompanyId = null;
-
-window.openEditModal = function(id) {
-  editingCompanyId = id;
-  const isNew = !id;
-  document.getElementById('editModalTitle').textContent = isNew ? '➕ Nuova azienda' : '✏️ Modifica azienda';
-  document.getElementById('editDeleteBtn').style.display = isNew ? 'none' : 'inline-block';
-
-  // Populate owner & action selects
-  const ownerSel = document.getElementById('ef-owner');
-  ownerSel.innerHTML = OWNERS.map(o => '<option value="' + o + '">' + o + '</option>').join('');
-  const actionSel = document.getElementById('ef-action');
-  actionSel.innerHTML = ACTIONS.map(a => '<option value="' + a + '">' + a + '</option>').join('');
-
-  if (isNew) {
-    // Reset form
-    ['ef-name','ef-sector','ef-region','ef-revenue','ef-employees','ef-note'].forEach(i => document.getElementById(i).value = '');
-    document.getElementById('ef-platform').value = 'Ariba';
-    document.getElementById('ef-size').value = 'Large';
-    document.getElementById('ef-status').value = '';
-    document.getElementById('ef-owner').value = '—';
-    document.getElementById('ef-action').value = '—';
-  } else {
-    const c = COMPANIES.find(x => x.id === id);
-    const d = crmData[id] || {};
-    if (!c) return;
-    document.getElementById('ef-name').value = c.name;
-    document.getElementById('ef-sector').value = c.sector;
-    document.getElementById('ef-region').value = c.region;
-    document.getElementById('ef-revenue').value = c.revenue || '';
-    document.getElementById('ef-employees').value = c.employees || '';
-    document.getElementById('ef-platform').value = c.platform;
-    document.getElementById('ef-size').value = c.size || 'Large';
-    document.getElementById('ef-status').value = d.status || '';
-    document.getElementById('ef-owner').value = d.owner || '—';
-    document.getElementById('ef-action').value = d.action || '—';
-    document.getElementById('ef-note').value = d.note || '';
-  }
-
-  document.getElementById('editModal').style.display = 'flex';
-  setTimeout(() => document.getElementById('ef-name').focus(), 100);
-};
-
-window.closeEditModal = function(e) {
-  if (e && e.target !== document.getElementById('editModal')) return;
-  document.getElementById('editModal').style.display = 'none';
-  editingCompanyId = null;
-};
-
-window.saveEditModal = async function() {
-  const name = document.getElementById('ef-name').value.trim();
-  const sector = document.getElementById('ef-sector').value.trim();
-  const region = document.getElementById('ef-region').value.trim();
-  if (!name || !sector || !region) { alert('Compila almeno Nome, Settore e Regione.'); return; }
-
-  const isNew = !editingCompanyId;
-  const id = isNew ? 'custom_' + Date.now() : editingCompanyId;
-
-  // Update company master data
-  const companyData = {
-    id, name,
-    sector,
-    region,
-    revenue: document.getElementById('ef-revenue').value.trim() || 'N/D',
-    employees: document.getElementById('ef-employees').value.trim() || 'N/D',
-    platform: document.getElementById('ef-platform').value,
-    size: document.getElementById('ef-size').value,
-    fromProspect: false,
-    custom: true
-  };
-
-  if (isNew) {
-    COMPANIES.push(companyData);
-    CUSTOM_COMPANIES.push(companyData);
-  } else {
-    const idx = COMPANIES.findIndex(c => c.id === id);
-    if (idx !== -1) COMPANIES[idx] = { ...COMPANIES[idx], ...companyData };
-    const cidx = CUSTOM_COMPANIES.findIndex(c => c.id === id);
-    if (cidx !== -1) CUSTOM_COMPANIES[cidx] = { ...CUSTOM_COMPANIES[cidx], ...companyData };
-    else if (companyData.custom) CUSTOM_COMPANIES.push(companyData);
-  }
-  await saveCustomCompanies();
-
-  // Update CRM fields (status, owner, action, note)
-  const crmFields = {
-    status: document.getElementById('ef-status').value,
-    owner: document.getElementById('ef-owner').value,
-    action: document.getElementById('ef-action').value,
-    note: document.getElementById('ef-note').value.trim(),
-    updatedBy: currentUser,
-    updatedAt: new Date().toISOString()
-  };
-  if (!crmData[id]) crmData[id] = {};
-  Object.assign(crmData[id], crmFields);
-
-  if (db) {
-    try {
-      const ref = doc(db, 'crm', 'data');
-      await setDoc(ref, { [id]: crmData[id] }, { merge: true });
-      setSyncStatus('ok', 'Salvato ✓');
-    } catch(e) { localStorage.setItem('crmData', JSON.stringify(crmData)); }
-  } else {
-    localStorage.setItem('crmData', JSON.stringify(crmData));
-  }
-
-  document.getElementById('editModal').style.display = 'none';
-  editingCompanyId = null;
-  renderTable();
-};
-
-window.deleteFromModal = function() {
-  if (!editingCompanyId) return;
-  const c = COMPANIES.find(x => x.id === editingCompanyId);
-  deleteCompany(editingCompanyId, c ? c.name : editingCompanyId);
-  document.getElementById('editModal').style.display = 'none';
-};
-
-window.deleteCompany = async function(id, name) {
-  if (!confirm(`Eliminare "${name}" dalla lista?\nQuesta azione non può essere annullata.`)) return;
-  const idx = COMPANIES.findIndex(c => c.id === id);
-  if (idx !== -1) COMPANIES.splice(idx, 1);
-  const cidx = CUSTOM_COMPANIES.findIndex(c => c.id === id);
-  if (cidx !== -1) CUSTOM_COMPANIES.splice(cidx, 1);
-  await saveCustomCompanies();
-
-  // Mark as deleted in crmData
-  if (!crmData[id]) crmData[id] = {};
-  crmData[id]._deleted = true;
-  if (db) {
-    try {
-      const ref = doc(db, 'crm', 'data');
-      await setDoc(ref, { [id]: crmData[id] }, { merge: true });
-    } catch(e) {}
-  }
-  delete crmData[id];
-  renderTable();
-};
-
-// ─── EXPORT EXCEL ──────────────────────────────────────────────────
-window.exportExcel = function() {
-  const STATUSES_LABEL = { "":"—", "prospect":"Prospect", "lavorazione":"In lavorazione", "proposta":"Proposta inviata", "won":"Won", "ko":"KO", "standby":"Standby" };
-
-  const rows = COMPANIES.map(c => {
-    const d = crmData[c.id] || {};
-    return {
-      "Azienda": c.name,
-      "Settore": c.sector,
-      "Piattaforma": c.platform,
-      "Dimensione": c.size,
-      "Fatturato": c.revenue,
-      "Dipendenti": c.employees,
-      "Regione": c.region,
-      "Da file prospect": c.fromProspect ? "Sì" : "No",
-      "Status": STATUSES_LABEL[d.status||""] || "—",
-      "Azione": d.action || "—",
-      "Owner": d.owner || "—",
-      "Note": d.note || "",
-      "Aggiornato da": d.updatedBy || "",
-      "Aggiornato il": d.updatedAt ? new Date(d.updatedAt).toLocaleString('it-IT') : ""
-    };
-  });
-
-  const ws = XLSX.utils.json_to_sheet(rows);
-
-  // Column widths
-  ws['!cols'] = [
-    {wch:28},{wch:22},{wch:12},{wch:14},{wch:10},{wch:12},{wch:20},
-    {wch:16},{wch:18},{wch:28},{wch:14},{wch:40},{wch:16},{wch:18}
-  ];
-
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Procurement CRM");
-
-  // Summary sheet
-  const wonCount = COMPANIES.filter(c=>(crmData[c.id]||{}).status==='won').length;
-  const koCount = COMPANIES.filter(c=>(crmData[c.id]||{}).status==='ko').length;
-  const lavoCount = COMPANIES.filter(c=>(crmData[c.id]||{}).status==='lavorazione').length;
-  const summaryData = [
-    {"Metrica":"Totale aziende","Valore":COMPANIES.length},
-    {"Metrica":"Ariba","Valore":COMPANIES.filter(c=>c.platform==='Ariba'||c.platform==='Entrambe').length},
-    {"Metrica":"Jaggaer","Valore":COMPANIES.filter(c=>c.platform==='Jaggaer'||c.platform==='Entrambe').length},
-    {"Metrica":"Entrambe","Valore":COMPANIES.filter(c=>c.platform==='Entrambe').length},
-    {"Metrica":"Da file prospect","Valore":COMPANIES.filter(c=>c.fromProspect).length},
-    {"Metrica":"In lavorazione","Valore":lavoCount},
-    {"Metrica":"Won","Valore":wonCount},
-    {"Metrica":"KO","Valore":koCount},
-    {"Metrica":"Esportato da","Valore":currentUser},
-    {"Metrica":"Data export","Valore":new Date().toLocaleString('it-IT')}
-  ];
-  const ws2 = XLSX.utils.json_to_sheet(summaryData);
-  ws2['!cols'] = [{wch:22},{wch:20}];
-  XLSX.utils.book_append_sheet(wb, ws2, "Riepilogo");
-
-  const today = new Date().toISOString().slice(0,10);
-  XLSX.writeFile(wb, `procurement-crm-${today}.xlsx`);
-};
-
-// ─── SETUP SCREEN INIT ─────────────────────────────────────────────
-const savedUser = localStorage.getItem('crmUser');
-if (savedUser) {
-  currentUser = savedUser;
-  // Pre-fill chip list
-  const knownUsers = ["Marco","Silvia","Davide","Angela","Rossella","Nicola","Paola"];
-  const teamList = document.getElementById('teamList');
-  knownUsers.forEach(u => {
-    const chip = document.createElement('div');
-    chip.className = 'team-chip';
-    chip.textContent = u;
-    chip.onclick = () => { document.getElementById('nameInput').value = u; startSession(); };
-    teamList.appendChild(chip);
-  });
-  // Auto-launch if same user
-  launchApp();
-} else {
-  const knownUsers = ["Marco","Silvia","Davide","Angela","Rossella","Nicola","Paola"];
-  const teamList = document.getElementById('teamList');
-  knownUsers.forEach(u => {
-    const chip = document.createElement('div');
-    chip.className = 'team-chip';
-    chip.textContent = u;
-    chip.onclick = () => { document.getElementById('nameInput').value = u; startSession(); };
-    teamList.appendChild(chip);
-  });
+function doExport(){
+  var rows=COMPANIES.map(function(c){var d=crmData[c.id]||{};return{"Azienda":c.name,"Settore":c.sector,"Piattaforma":c.platform,"Regione":c.region,"Status":STATUSES[d.status||""]||"—","Azione":d.action||"—","Owner":d.owner||"—","Note":d.note||"","Aggiornato da":d.updatedBy||"","Aggiornato il":d.updatedAt?new Date(d.updatedAt).toLocaleString("it-IT"):""};}); 
+  var ws=XLSX.utils.json_to_sheet(rows);
+  ws["!cols"]=[{wch:28},{wch:22},{wch:12},{wch:20},{wch:18},{wch:28},{wch:14},{wch:40},{wch:16},{wch:18}];
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"CRM");
+  XLSX.writeFile(wb,"procurement-crm-"+new Date().toISOString().slice(0,10)+".xlsx");
 }
+function setSyncStatus(s,label){document.getElementById("syncDot").className="sync-dot sync-"+s;document.getElementById("syncLabel").textContent=label;}
 
-// Attach button listeners safely
-document.addEventListener('DOMContentLoaded', function() {
-  var startBtn = document.getElementById('startBtn');
-  if (startBtn) startBtn.addEventListener('click', function(){ window.startSession && window.startSession(); });
-});
+buildTeamChips();
+document.getElementById("startBtn").addEventListener("click",startSession);
+document.getElementById("nameInput").addEventListener("keydown",function(e){if(e.key==="Enter")startSession();});
+var saved=localStorage.getItem("crmUser");
+if(saved){currentUser=saved;launchApp();}
+
 </script>
 </body>
 </html>
